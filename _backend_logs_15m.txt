@@ -1,0 +1,572 @@
+﻿ai-employee-backend  | Running database migrations (alembic upgrade head)...
+ai-employee-backend  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+ai-employee-backend  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+ai-employee-backend  | Migrations complete.
+ai-employee-backend  | INFO:     Started server process [1]
+ai-employee-backend  | INFO:     Waiting for application startup.
+ai-employee-backend  | 2026-07-16 18:13:19 | INFO     | trace_id=- | app.main | Starting AI Employee OS backend (env=development)
+ai-employee-backend  | 2026-07-16 18:13:19 | INFO     | trace_id=- | app.adapters.telegram.polling | Telegram long polling started
+ai-employee-backend  | INFO:     Application startup complete.
+ai-employee-backend  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+ai-employee-backend  | INFO:     127.0.0.1:39198 - "GET /health HTTP/1.1" 200 OK
+ai-employee-backend  | 2026-07-16 18:13:44 | INFO     | trace_id=- | httpx | HTTP Request: GET https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/getUpdates?offset=0&timeout=25 "HTTP/1.1 200 OK"
+ai-employee-backend  | INFO:     127.0.0.1:58152 - "GET /health HTTP/1.1" 200 OK
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | httpx | HTTP Request: GET https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/getUpdates?offset=0&timeout=25 "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | httpx | HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | httpx | HTTP Request: GET http://qdrant:6333 "HTTP/1.1 200 OK"
+ai-employee-backend  | /usr/local/lib/python3.12/site-packages/qdrant_client/qdrant_remote.py:282: UserWarning: Qdrant client version 1.18.0 is incompatible with server version 1.12.5. Major versions should match and minor version difference must not exceed 1. Set check_compatibility=False to skip version check.
+ai-employee-backend  |   show_warning(
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_analysis_skill capabilities=['document_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=brand_style_analysis_skill capabilities=['brand_style_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=presentation_design_skill capabilities=['presentation_design'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=strategy_skill capabilities=['strategy_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=client_intelligence_skill capabilities=['client_intelligence'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analytics_skill capabilities=['analytics'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=research_skill capabilities=['research'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=knowledge_migration_skill capabilities=['knowledge_migration'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_skill capabilities=['document_generation', 'document_modification'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analysis_skill capabilities=['data_analysis', 'content_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=file_skill capabilities=['file_processing', 'file_extraction'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.agent_runtime.checkpoint.manager | checkpoint manager using Redis
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.orchestration.store | execution store using Redis
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+ai-employee-backend  | 2026-07-16 18:14:07,457 INFO sqlalchemy.engine.Engine select pg_catalog.version()
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | select pg_catalog.version()
+ai-employee-backend  | 2026-07-16 18:14:07,457 INFO sqlalchemy.engine.Engine [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07,459 INFO sqlalchemy.engine.Engine select current_schema()
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | select current_schema()
+ai-employee-backend  | 2026-07-16 18:14:07,459 INFO sqlalchemy.engine.Engine [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07,461 INFO sqlalchemy.engine.Engine show standard_conforming_strings
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | show standard_conforming_strings
+ai-employee-backend  | 2026-07-16 18:14:07,461 INFO sqlalchemy.engine.Engine [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [raw sql] ()
+ai-employee-backend  | 2026-07-16 18:14:07,463 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | BEGIN (implicit)
+ai-employee-backend  | 2026-07-16 18:14:07,591 INFO sqlalchemy.engine.Engine SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,592 INFO sqlalchemy.engine.Engine [generated in 0.00025s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00025s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:07,596 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id, workspaces.active_project_id, workspaces.active_session_id, workspaces.active_task_id, workspaces.active_artifact_id, workspaces.active_background_tasks, workspaces.metadata, workspaces.id, workspaces.created_at, workspaces.updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.client_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id, workspaces.active_project_id, workspaces.active_session_id, workspaces.active_task_id, workspaces.active_artifact_id, workspaces.active_background_tasks, workspaces.metadata, workspaces.id, workspaces.created_at, workspaces.updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.client_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:07,596 INFO sqlalchemy.engine.Engine [generated in 0.00019s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00019s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:07,600 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,600 INFO sqlalchemy.engine.Engine [generated in 0.00032s] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00032s] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07,605 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,605 INFO sqlalchemy.engine.Engine [cached since 0.004615s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.004615s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07,608 INFO sqlalchemy.engine.Engine SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,609 INFO sqlalchemy.engine.Engine [generated in 0.00028s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00028s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:07,613 INFO sqlalchemy.engine.Engine INSERT INTO workspace_sessions (workspace_id, status, started_at, finished_at, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::TIMESTAMP WITH TIME ZONE, $4::TIMESTAMP WITH TIME ZONE, $5::JSONB, $6::UUID) RETURNING workspace_sessions.created_at, workspace_sessions.updated_at
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO workspace_sessions (workspace_id, status, started_at, finished_at, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::TIMESTAMP WITH TIME ZONE, $4::TIMESTAMP WITH TIME ZONE, $5::JSONB, $6::UUID) RETURNING workspace_sessions.created_at, workspace_sessions.updated_at
+ai-employee-backend  | 2026-07-16 18:14:07,613 INFO sqlalchemy.engine.Engine [generated in 0.00029s] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'), 'active', datetime.datetime(2026, 7, 16, 18, 14, 7, 606565), None, '{}', UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'))
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00029s] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'), 'active', datetime.datetime(2026, 7, 16, 18, 14, 7, 606565), None, '{}', UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'))
+ai-employee-backend  | 2026-07-16 18:14:07,615 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,615 INFO sqlalchemy.engine.Engine [cached since 0.0151s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.0151s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07,617 INFO sqlalchemy.engine.Engine UPDATE workspaces SET active_session_id=$1::UUID, updated_at=now() WHERE workspaces.id = $2::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | UPDATE workspaces SET active_session_id=$1::UUID, updated_at=now() WHERE workspaces.id = $2::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,617 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), UUID('5e9a71c2-c648-4141-8a65-df7199023352'))
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00018s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), UUID('5e9a71c2-c648-4141-8a65-df7199023352'))
+ai-employee-backend  | 2026-07-16 18:14:07,620 INFO sqlalchemy.engine.Engine SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,620 INFO sqlalchemy.engine.Engine [cached since 0.01167s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.01167s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:07,622 INFO sqlalchemy.engine.Engine SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:07,622 INFO sqlalchemy.engine.Engine [generated in 0.00019s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), 1)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00019s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), 1)
+ai-employee-backend  | 2026-07-16 18:14:07,624 INFO sqlalchemy.engine.Engine SELECT conversations.session_id AS conversations_session_id, conversations.messages AS conversations_messages, conversations.summary AS conversations_summary, conversations.metadata AS conversations_metadata, conversations.id AS conversations_id, conversations.created_at AS conversations_created_at, conversations.updated_at AS conversations_updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT conversations.session_id AS conversations_session_id, conversations.messages AS conversations_messages, conversations.summary AS conversations_summary, conversations.metadata AS conversations_metadata, conversations.id AS conversations_id, conversations.created_at AS conversations_created_at, conversations.updated_at AS conversations_updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,624 INFO sqlalchemy.engine.Engine [generated in 0.00014s] (UUID('e9f6c62c-0b93-4341-8bcf-206340a7761b'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00014s] (UUID('e9f6c62c-0b93-4341-8bcf-206340a7761b'),)
+ai-employee-backend  | 2026-07-16 18:14:07,626 INFO sqlalchemy.engine.Engine INSERT INTO conversations (session_id, messages, summary, metadata, id) VALUES ($1::UUID, $2::JSONB, $3::VARCHAR, $4::JSONB, $5::UUID) RETURNING conversations.created_at, conversations.updated_at
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO conversations (session_id, messages, summary, metadata, id) VALUES ($1::UUID, $2::JSONB, $3::VARCHAR, $4::JSONB, $5::UUID) RETURNING conversations.created_at, conversations.updated_at
+ai-employee-backend  | 2026-07-16 18:14:07,626 INFO sqlalchemy.engine.Engine [generated in 0.00023s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), '[]', None, '{}', UUID('e9f6c62c-0b93-4341-8bcf-206340a7761b'))
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00023s] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), '[]', None, '{}', UUID('e9f6c62c-0b93-4341-8bcf-206340a7761b'))
+ai-employee-backend  | 2026-07-16 18:14:07,628 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:07,629 INFO sqlalchemy.engine.Engine [cached since 0.02845s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.02845s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:08 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=3538.52 prompt_tokens=1319 completion_tokens=174 total_tokens=1493
+ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1319 completion_tokens=174 cost_usd=0.000448 day_total_usd=0.0107 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.agents.executive.agent | executive agent analyzed | trace_id=a3d2cfeade5942fc goal=╨б╨╛╨╖╨┤╨░╤В╤М ╨║╨╛╨╝╨╝╨╡╤А╤З╨╡╤Б╨║╨╛╨╡ ╨┐╤А╨╡╨┤╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram. action=RESEARCH_FIRST attempt=1
+ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=1082.59 prompt_tokens=269 completion_tokens=17 total_tokens=286
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=269 completion_tokens=17 cost_usd=0.000086 day_total_usd=0.0108 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.runtime | graph stream started | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c status=started
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=process_input status=started
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=process_input status=completed
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=context_builder status=started
+ai-employee-backend  | 2026-07-16 18:14:12,821 INFO sqlalchemy.engine.Engine SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12,821 INFO sqlalchemy.engine.Engine [cached since 5.231s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 5.231s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:12,823 INFO sqlalchemy.engine.Engine SELECT projects.client_id AS projects_client_id, projects.name AS projects_name, projects.description AS projects_description, projects.status AS projects_status, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at 
+ai-employee-backend  | FROM projects 
+ai-employee-backend  | WHERE projects.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT projects.client_id AS projects_client_id, projects.name AS projects_name, projects.description AS projects_description, projects.status AS projects_status, projects.id AS projects_id, projects.created_at AS projects_created_at, projects.updated_at AS projects_updated_at 
+ai-employee-backend  | FROM projects 
+ai-employee-backend  | WHERE projects.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12,823 INFO sqlalchemy.engine.Engine [generated in 0.00023s] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00023s] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'),)
+ai-employee-backend  | 2026-07-16 18:14:12,825 INFO sqlalchemy.engine.Engine SELECT artifacts.client_id, artifacts.project_id, artifacts.name, artifacts.artifact_type, artifacts.description, artifacts.status, artifacts.storage_path, artifacts.mime_type, artifacts.size, artifacts.metadata, artifacts.created_by, artifacts.id, artifacts.created_at, artifacts.updated_at 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER OFFSET $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT artifacts.client_id, artifacts.project_id, artifacts.name, artifacts.artifact_type, artifacts.description, artifacts.status, artifacts.storage_path, artifacts.mime_type, artifacts.size, artifacts.metadata, artifacts.created_by, artifacts.id, artifacts.created_at, artifacts.updated_at 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER OFFSET $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,825 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20, 0)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00018s] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20, 0)
+ai-employee-backend  | 2026-07-16 18:14:12,830 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND (knowledge_items.title ILIKE $2::VARCHAR OR knowledge_items.content ILIKE $3::VARCHAR) ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND (knowledge_items.title ILIKE $2::VARCHAR OR knowledge_items.content ILIKE $3::VARCHAR) ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,830 INFO sqlalchemy.engine.Engine [generated in 0.00030s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', 10)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00030s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', 10)
+ai-employee-backend  | 2026-07-16 18:14:12,831 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND (knowledge_items.title ILIKE $2::VARCHAR OR knowledge_items.content ILIKE $3::VARCHAR) ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND (knowledge_items.title ILIKE $2::VARCHAR OR knowledge_items.content ILIKE $3::VARCHAR) ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,831 INFO sqlalchemy.engine.Engine [cached since 0.001702s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', 15)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.001702s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', '%╨б╨┤╨╡╨╗╨░╨╣ ╨Ъ╨Я ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram, ╨▒╤О╨┤╨╢╨╡╤В 150 ╤В╤Л╤Б%', 15)
+ai-employee-backend  | 2026-07-16 18:14:12,834 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,834 INFO sqlalchemy.engine.Engine [generated in 0.00027s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'brand_profile', 5)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00027s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'brand_profile', 5)
+ai-employee-backend  | 2026-07-16 18:14:12,835 INFO sqlalchemy.engine.Engine SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12,835 INFO sqlalchemy.engine.Engine [cached since 5.245s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 5.245s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:12,836 INFO sqlalchemy.engine.Engine SELECT learning_rules.scope, learning_rules.category, learning_rules.key, learning_rules.value, learning_rules.confidence, learning_rules.source, learning_rules.client_id, learning_rules.project_id, learning_rules.metadata, learning_rules.id, learning_rules.created_at, learning_rules.updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.client_id = $1::UUID AND learning_rules.project_id = $2::UUID ORDER BY learning_rules.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT learning_rules.scope, learning_rules.category, learning_rules.key, learning_rules.value, learning_rules.confidence, learning_rules.source, learning_rules.client_id, learning_rules.project_id, learning_rules.metadata, learning_rules.id, learning_rules.created_at, learning_rules.updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.client_id = $1::UUID AND learning_rules.project_id = $2::UUID ORDER BY learning_rules.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,837 INFO sqlalchemy.engine.Engine [generated in 0.00023s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00023s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20)
+ai-employee-backend  | 2026-07-16 18:14:12,837 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12,837 INFO sqlalchemy.engine.Engine [cached since 5.238s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 5.238s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:12,841 INFO sqlalchemy.engine.Engine SELECT memory_items.id, memory_items.type, memory_items.content, memory_items.metadata, memory_items.importance, memory_items.source, memory_items.client_id, memory_items.project_id, memory_items.session_id, memory_items.created_at, memory_items.expires_at 
+ai-employee-backend  | FROM memory_items 
+ai-employee-backend  | WHERE memory_items.type IN ($4::VARCHAR, $5::VARCHAR, $6::VARCHAR) AND memory_items.client_id = $1::UUID AND memory_items.project_id = $2::UUID ORDER BY memory_items.importance DESC, memory_items.created_at DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT memory_items.id, memory_items.type, memory_items.content, memory_items.metadata, memory_items.importance, memory_items.source, memory_items.client_id, memory_items.project_id, memory_items.session_id, memory_items.created_at, memory_items.expires_at 
+ai-employee-backend  | FROM memory_items 
+ai-employee-backend  | WHERE memory_items.type IN ($4::VARCHAR, $5::VARCHAR, $6::VARCHAR) AND memory_items.client_id = $1::UUID AND memory_items.project_id = $2::UUID ORDER BY memory_items.importance DESC, memory_items.created_at DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,842 INFO sqlalchemy.engine.Engine [generated in 0.00025s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 10, 'DECISION', 'PREFERENCE', 'FACT')
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00025s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 10, 'DECISION', 'PREFERENCE', 'FACT')
+ai-employee-backend  | 2026-07-16 18:14:12,868 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,868 INFO sqlalchemy.engine.Engine [generated in 0.00022s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 10)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00022s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 10)
+ai-employee-backend  | 2026-07-16 18:14:12,870 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,870 INFO sqlalchemy.engine.Engine [cached since 0.002505s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 15)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.002505s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 15)
+ai-employee-backend  | 2026-07-16 18:14:12,874 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,874 INFO sqlalchemy.engine.Engine [generated in 0.00021s] ('brand_profile', 5)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00021s] ('brand_profile', 5)
+ai-employee-backend  | 2026-07-16 18:14:12,879 INFO sqlalchemy.engine.Engine SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:12,879 INFO sqlalchemy.engine.Engine [cached since 5.272s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 5.272s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'),)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST http://qdrant:6333/collections/knowledge/points/query "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:12,893 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,893 INFO sqlalchemy.engine.Engine [cached since 0.05907s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'exemplar_candidate', 5)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.05907s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'exemplar_candidate', 5)
+ai-employee-backend  | 2026-07-16 18:14:12,895 INFO sqlalchemy.engine.Engine SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,895 INFO sqlalchemy.engine.Engine [cached since 5.274s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), 1)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 5.274s ago] (UUID('ae6ebf77-3719-4841-a0ae-5513f0efebf1'), 1)
+ai-employee-backend  | 2026-07-16 18:14:12,896 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,896 INFO sqlalchemy.engine.Engine [cached since 0.06259s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'agency_expertise', 5)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.06259s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'agency_expertise', 5)
+ai-employee-backend  | 2026-07-16 18:14:12,898 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.client_id = $1::UUID AND knowledge_items.category = $2::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,899 INFO sqlalchemy.engine.Engine [cached since 0.06517s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'structure_template', 5)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.06517s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'structure_template', 5)
+ai-employee-backend  | 2026-07-16 18:14:12,901 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,901 INFO sqlalchemy.engine.Engine [cached since 0.02718s ago] ('exemplar_candidate', 12)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.02718s ago] ('exemplar_candidate', 12)
+ai-employee-backend  | 2026-07-16 18:14:12,902 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,903 INFO sqlalchemy.engine.Engine [cached since 0.0284s ago] ('structure_template', 12)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.0284s ago] ('structure_template', 12)
+ai-employee-backend  | 2026-07-16 18:14:12,903 INFO sqlalchemy.engine.Engine SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT knowledge_items.client_id, knowledge_items.title, knowledge_items.category, knowledge_items.content, knowledge_items.confidence, knowledge_items.source_artifact_id, knowledge_items.metadata, knowledge_items.id, knowledge_items.created_at, knowledge_items.updated_at 
+ai-employee-backend  | FROM knowledge_items 
+ai-employee-backend  | WHERE knowledge_items.category = $1::VARCHAR ORDER BY knowledge_items.confidence DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,903 INFO sqlalchemy.engine.Engine [cached since 0.02929s ago] ('agency_expertise', 12)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.02929s ago] ('agency_expertise', 12)
+ai-employee-backend  | 2026-07-16 18:14:12,905 INFO sqlalchemy.engine.Engine SELECT artifacts.client_id, artifacts.project_id, artifacts.name, artifacts.artifact_type, artifacts.description, artifacts.status, artifacts.storage_path, artifacts.mime_type, artifacts.size, artifacts.metadata, artifacts.created_by, artifacts.id, artifacts.created_at, artifacts.updated_at 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER OFFSET $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT artifacts.client_id, artifacts.project_id, artifacts.name, artifacts.artifact_type, artifacts.description, artifacts.status, artifacts.storage_path, artifacts.mime_type, artifacts.size, artifacts.metadata, artifacts.created_by, artifacts.id, artifacts.created_at, artifacts.updated_at 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  |  LIMIT $2::INTEGER OFFSET $3::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:12,905 INFO sqlalchemy.engine.Engine [cached since 0.07981s ago] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20, 0)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.07981s ago] (UUID('ace5c3c6-c314-4789-91d3-c9db4f22de49'), 20, 0)
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | context built | trace_id=04753f09ce29400c build_time_ms=85.60 providers=['client', 'project', 'artifact', 'exemplar', 'agency_brand', 'workspace'] context_size=3688
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=context_builder status=completed
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executive_agent status=started
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executive_agent status=completed
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=skill_resolver status=started
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=skill_resolver status=completed
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=planner status=started
+ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:14 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=5025.80 prompt_tokens=2334 completion_tokens=238 total_tokens=2572
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=2334 completion_tokens=238 cost_usd=0.000772 day_total_usd=0.0116 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.planning.planner | task plan created | trace_id=04753f09ce29400c steps=4 attempt=1
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=planner status=completed
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=orchestration status=started
+ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=orchestration status=completed
+ai-employee-backend  | 2026-07-16 18:14:18 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/editMessageText "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:18 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executor status=started
+ai-employee-backend  | 2026-07-16 18:14:18 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:19 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | INFO:     127.0.0.1:57950 - "GET /health HTTP/1.1" 200 OK
+ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=8030.86 prompt_tokens=1014 completion_tokens=511 total_tokens=1525
+ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1014 completion_tokens=511 cost_usd=0.000458 day_total_usd=0.0120 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:27 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=11757.55 prompt_tokens=1679 completion_tokens=708 total_tokens=2387
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1679 completion_tokens=708 cost_usd=0.000716 day_total_usd=0.0127 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.document_creation.generators.ast_generator | document creation incomplete | trace_id=04753f09ce29400c missing=['╨╕╨╜╤Д╨╛╤А╨╝╨░╤Ж╨╕╤П ╨╛ ╤Ж╨╡╨╗╨╡╨▓╨╛╨╣ ╨░╤Г╨┤╨╕╤В╨╛╤А╨╕╨╕ ╨╕ ╨║╨╛╨╜╨║╤Г╤А╨╡╨╜╤В╨░╤Е ╨▓ Instagram'] attempt=1
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executor status=completed
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/editMessageText "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=quality_gate status=started
+ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:40 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=2994.96 prompt_tokens=1819 completion_tokens=124 total_tokens=1943
+ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1819 completion_tokens=124 cost_usd=0.000583 day_total_usd=0.0133 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.quality.reviewer | reviewer completed | trace_id=04753f09ce29400c status=ESCALATE score=0.00 attempt=1
+ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=quality_gate status=completed
+ai-employee-backend  | 2026-07-16 18:14:42 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:42,165 INFO sqlalchemy.engine.Engine COMMIT
+ai-employee-backend  | 2026-07-16 18:14:42 | INFO     | trace_id=- | sqlalchemy.engine.Engine | COMMIT
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | httpx | HTTP Request: GET https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/getUpdates?offset=200134736&timeout=25 "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | httpx | HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_analysis_skill capabilities=['document_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=brand_style_analysis_skill capabilities=['brand_style_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=presentation_design_skill capabilities=['presentation_design'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=strategy_skill capabilities=['strategy_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=client_intelligence_skill capabilities=['client_intelligence'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analytics_skill capabilities=['analytics'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=research_skill capabilities=['research'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=knowledge_migration_skill capabilities=['knowledge_migration'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_skill capabilities=['document_generation', 'document_modification'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analysis_skill capabilities=['data_analysis', 'content_analysis'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=file_skill capabilities=['file_processing', 'file_extraction'] enabled=True
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.agent_runtime.checkpoint.manager | checkpoint manager using Redis
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+ai-employee-backend  | 2026-07-16 18:14:50,479 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | BEGIN (implicit)
+ai-employee-backend  | 2026-07-16 18:14:50,479 INFO sqlalchemy.engine.Engine SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT clients.name AS clients_name, clients.description AS clients_description, clients.metadata AS clients_metadata, clients.id AS clients_id, clients.created_at AS clients_created_at, clients.updated_at AS clients_updated_at 
+ai-employee-backend  | FROM clients 
+ai-employee-backend  | WHERE clients.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,479 INFO sqlalchemy.engine.Engine [cached since 42.89s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.89s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'),)
+ai-employee-backend  | 2026-07-16 18:14:50,480 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id, workspaces.active_project_id, workspaces.active_session_id, workspaces.active_task_id, workspaces.active_artifact_id, workspaces.active_background_tasks, workspaces.metadata, workspaces.id, workspaces.created_at, workspaces.updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.client_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id, workspaces.active_project_id, workspaces.active_session_id, workspaces.active_task_id, workspaces.active_artifact_id, workspaces.active_background_tasks, workspaces.metadata, workspaces.id, workspaces.created_at, workspaces.updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.client_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:50,480 INFO sqlalchemy.engine.Engine [cached since 42.89s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.89s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:50,481 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,481 INFO sqlalchemy.engine.Engine [cached since 42.88s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.88s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50,484 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,484 INFO sqlalchemy.engine.Engine [cached since 42.89s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.89s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50,485 INFO sqlalchemy.engine.Engine SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,485 INFO sqlalchemy.engine.Engine [cached since 42.88s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.88s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'),)
+ai-employee-backend  | 2026-07-16 18:14:50,486 INFO sqlalchemy.engine.Engine INSERT INTO workspace_sessions (workspace_id, status, started_at, finished_at, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::TIMESTAMP WITH TIME ZONE, $4::TIMESTAMP WITH TIME ZONE, $5::JSONB, $6::UUID) RETURNING workspace_sessions.created_at, workspace_sessions.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO workspace_sessions (workspace_id, status, started_at, finished_at, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::TIMESTAMP WITH TIME ZONE, $4::TIMESTAMP WITH TIME ZONE, $5::JSONB, $6::UUID) RETURNING workspace_sessions.created_at, workspace_sessions.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50,486 INFO sqlalchemy.engine.Engine [cached since 42.88s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'), 'active', datetime.datetime(2026, 7, 16, 18, 14, 50, 485242), None, '{}', UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.88s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'), 'active', datetime.datetime(2026, 7, 16, 18, 14, 50, 485242), None, '{}', UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'))
+ai-employee-backend  | 2026-07-16 18:14:50,488 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,488 INFO sqlalchemy.engine.Engine [cached since 42.89s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.89s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50,489 INFO sqlalchemy.engine.Engine UPDATE workspaces SET active_session_id=$1::UUID, updated_at=now() WHERE workspaces.id = $2::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | UPDATE workspaces SET active_session_id=$1::UUID, updated_at=now() WHERE workspaces.id = $2::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,489 INFO sqlalchemy.engine.Engine [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), UUID('5e9a71c2-c648-4141-8a65-df7199023352'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), UUID('5e9a71c2-c648-4141-8a65-df7199023352'))
+ai-employee-backend  | 2026-07-16 18:14:50,490 INFO sqlalchemy.engine.Engine SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspace_sessions.workspace_id AS workspace_sessions_workspace_id, workspace_sessions.status AS workspace_sessions_status, workspace_sessions.started_at AS workspace_sessions_started_at, workspace_sessions.finished_at AS workspace_sessions_finished_at, workspace_sessions.metadata AS workspace_sessions_metadata, workspace_sessions.id AS workspace_sessions_id, workspace_sessions.created_at AS workspace_sessions_created_at, workspace_sessions.updated_at AS workspace_sessions_updated_at 
+ai-employee-backend  | FROM workspace_sessions 
+ai-employee-backend  | WHERE workspace_sessions.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,490 INFO sqlalchemy.engine.Engine [cached since 42.88s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.88s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'),)
+ai-employee-backend  | 2026-07-16 18:14:50,491 INFO sqlalchemy.engine.Engine SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT conversations.session_id, conversations.messages, conversations.summary, conversations.metadata, conversations.id, conversations.created_at, conversations.updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.session_id = $1::UUID 
+ai-employee-backend  |  LIMIT $2::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:50,491 INFO sqlalchemy.engine.Engine [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), 1)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), 1)
+ai-employee-backend  | 2026-07-16 18:14:50,492 INFO sqlalchemy.engine.Engine SELECT conversations.session_id AS conversations_session_id, conversations.messages AS conversations_messages, conversations.summary AS conversations_summary, conversations.metadata AS conversations_metadata, conversations.id AS conversations_id, conversations.created_at AS conversations_created_at, conversations.updated_at AS conversations_updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT conversations.session_id AS conversations_session_id, conversations.messages AS conversations_messages, conversations.summary AS conversations_summary, conversations.metadata AS conversations_metadata, conversations.id AS conversations_id, conversations.created_at AS conversations_created_at, conversations.updated_at AS conversations_updated_at 
+ai-employee-backend  | FROM conversations 
+ai-employee-backend  | WHERE conversations.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,492 INFO sqlalchemy.engine.Engine [cached since 42.87s ago] (UUID('df91e67f-0f77-4834-956d-e702cbeae78a'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.87s ago] (UUID('df91e67f-0f77-4834-956d-e702cbeae78a'),)
+ai-employee-backend  | 2026-07-16 18:14:50,493 INFO sqlalchemy.engine.Engine INSERT INTO conversations (session_id, messages, summary, metadata, id) VALUES ($1::UUID, $2::JSONB, $3::VARCHAR, $4::JSONB, $5::UUID) RETURNING conversations.created_at, conversations.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO conversations (session_id, messages, summary, metadata, id) VALUES ($1::UUID, $2::JSONB, $3::VARCHAR, $4::JSONB, $5::UUID) RETURNING conversations.created_at, conversations.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50,493 INFO sqlalchemy.engine.Engine [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), '[]', None, '{}', UUID('df91e67f-0f77-4834-956d-e702cbeae78a'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.87s ago] (UUID('ea042d8c-0ac5-4b80-b1d4-769c9b15f4c0'), '[]', None, '{}', UUID('df91e67f-0f77-4834-956d-e702cbeae78a'))
+ai-employee-backend  | 2026-07-16 18:14:50,494 INFO sqlalchemy.engine.Engine SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT workspaces.client_id AS workspaces_client_id, workspaces.active_project_id AS workspaces_active_project_id, workspaces.active_session_id AS workspaces_active_session_id, workspaces.active_task_id AS workspaces_active_task_id, workspaces.active_artifact_id AS workspaces_active_artifact_id, workspaces.active_background_tasks AS workspaces_active_background_tasks, workspaces.metadata AS workspaces_metadata, workspaces.id AS workspaces_id, workspaces.created_at AS workspaces_created_at, workspaces.updated_at AS workspaces_updated_at 
+ai-employee-backend  | FROM workspaces 
+ai-employee-backend  | WHERE workspaces.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:50,495 INFO sqlalchemy.engine.Engine [cached since 42.9s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 42.9s ago] (UUID('5e9a71c2-c648-4141-8a65-df7199023352'),)
+ai-employee-backend  | 2026-07-16 18:14:50,497 INFO sqlalchemy.engine.Engine INSERT INTO knowledge_items (client_id, title, category, content, confidence, source_artifact_id, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::UUID, $7::JSONB, $8::UUID) RETURNING knowledge_items.created_at, knowledge_items.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO knowledge_items (client_id, title, category, content, confidence, source_artifact_id, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::UUID, $7::JSONB, $8::UUID) RETURNING knowledge_items.created_at, knowledge_items.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50,497 INFO sqlalchemy.engine.Engine [generated in 0.00019s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '╨Я╤А╨╕╨╜╤П╤В╨░╤П ╨▓╨╡╤А╤Б╨╕╤П: ╨б╨╛╨╖╨┤╨░╤В╤М ╨║╨╛╨╝╨╝╨╡╤А╤З╨╡╤Б╨║╨╛╨╡ ╨┐╤А╨╡╨┤╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagra', 'exemplar_candidate', "Market Research Report\nExecutive Summary\nExecutive Summary\nThe market for beauty salon advertising on Instagram with a budget of 150,000 is showin ... (1806 characters truncated) ...  create more engaging and targeted advertising campaigns.\nMonitor competitor activities closely to adapt strategies and maintain a competitive edge.", 0.75, None, '{"kind": "exemplar_candidate", "document_type": "commercial_proposal", "niche": "IT", "version_number": null, "changes_applied": [], "summary": "", "project_id": null, "structure_hint": ["Executive Summary", "Sources", "Findings", "Market Insights", "Recommendations"]}', UUID('7b5e16d0-2cb8-4aff-90a1-6508b5243ab1'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00019s] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), '╨Я╤А╨╕╨╜╤П╤В╨░╤П ╨▓╨╡╤А╤Б╨╕╤П: ╨б╨╛╨╖╨┤╨░╤В╤М ╨║╨╛╨╝╨╝╨╡╤А╤З╨╡╤Б╨║╨╛╨╡ ╨┐╤А╨╡╨┤╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagra', 'exemplar_candidate', "Market Research Report\nExecutive Summary\nExecutive Summary\nThe market for beauty salon advertising on Instagram with a budget of 150,000 is showin ... (1806 characters truncated) ...  create more engaging and targeted advertising campaigns.\nMonitor competitor activities closely to adapt strategies and maintain a competitive edge.", 0.75, None, '{"kind": "exemplar_candidate", "document_type": "commercial_proposal", "niche": "IT", "version_number": null, "changes_applied": [], "summary": "", "project_id": null, "structure_hint": ["Executive Summary", "Sources", "Findings", "Market Insights", "Recommendations"]}', UUID('7b5e16d0-2cb8-4aff-90a1-6508b5243ab1'))
+ai-employee-backend  | 2026-07-16 18:14:50,501 INFO sqlalchemy.engine.Engine INSERT INTO knowledge_items (client_id, title, category, content, confidence, source_artifact_id, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::UUID, $7::JSONB, $8::UUID) RETURNING knowledge_items.created_at, knowledge_items.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO knowledge_items (client_id, title, category, content, confidence, source_artifact_id, metadata, id) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::UUID, $7::JSONB, $8::UUID) RETURNING knowledge_items.created_at, knowledge_items.updated_at
+ai-employee-backend  | 2026-07-16 18:14:50,501 INFO sqlalchemy.engine.Engine [cached since 0.003979s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'Expertise: IT', 'agency_expertise', '╨в╨╕╨┐ ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╨░: commercial_proposal. ╨Э╨╕╤И╨░/╨╛╤В╤А╨░╤Б╨╗╤М: IT. ╨г╨┤╨░╤З╨╜╨░╤П ╤Б╤В╤А╤Г╨║╤В╤Г╤А╨░: Executive Summary; Sources; Findings; Market Insights; Recommendations.', 0.7, None, '{"kind": "agency_expertise", "document_type": "commercial_proposal", "niche": "IT", "structure_hint": ["Executive Summary", "Sources", "Findings", "Market Insights", "Recommendations"], "project_id": null}', UUID('6d32e0e7-eeb2-448b-9073-529f362190be'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [cached since 0.003979s ago] (UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 'Expertise: IT', 'agency_expertise', '╨в╨╕╨┐ ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╨░: commercial_proposal. ╨Э╨╕╤И╨░/╨╛╤В╤А╨░╤Б╨╗╤М: IT. ╨г╨┤╨░╤З╨╜╨░╤П ╤Б╤В╤А╤Г╨║╤В╤Г╤А╨░: Executive Summary; Sources; Findings; Market Insights; Recommendations.', 0.7, None, '{"kind": "agency_expertise", "document_type": "commercial_proposal", "niche": "IT", "structure_hint": ["Executive Summary", "Sources", "Findings", "Market Insights", "Recommendations"], "project_id": null}', UUID('6d32e0e7-eeb2-448b-9073-529f362190be'))
+ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+ai-employee-backend  | 2026-07-16 18:14:51 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+ai-employee-backend  | INFO:     127.0.0.1:57320 - "GET /health HTTP/1.1" 200 OK
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=2608.94 prompt_tokens=353 completion_tokens=101 total_tokens=454
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=353 completion_tokens=101 cost_usd=0.000136 day_total_usd=0.0135 trace_id=-
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.learning.extractor | learning extracted | trace_id=- should_learn=True attempt=1
+ai-employee-backend  | 2026-07-16 18:14:53,119 INFO sqlalchemy.engine.Engine SELECT learning_rules.scope, learning_rules.category, learning_rules.key, learning_rules.value, learning_rules.confidence, learning_rules.source, learning_rules.client_id, learning_rules.project_id, learning_rules.metadata, learning_rules.id, learning_rules.created_at, learning_rules.updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.category = $1::VARCHAR AND learning_rules.key = $2::VARCHAR AND learning_rules.client_id = $3::UUID 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT learning_rules.scope, learning_rules.category, learning_rules.key, learning_rules.value, learning_rules.confidence, learning_rules.source, learning_rules.client_id, learning_rules.project_id, learning_rules.metadata, learning_rules.id, learning_rules.created_at, learning_rules.updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.category = $1::VARCHAR AND learning_rules.key = $2::VARCHAR AND learning_rules.client_id = $3::UUID 
+ai-employee-backend  |  LIMIT $4::INTEGER
+ai-employee-backend  | 2026-07-16 18:14:53,119 INFO sqlalchemy.engine.Engine [generated in 0.00018s] ('structure', 'IT_commercial_proposal_structure', UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00018s] ('structure', 'IT_commercial_proposal_structure', UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), 1)
+ai-employee-backend  | 2026-07-16 18:14:53,122 INFO sqlalchemy.engine.Engine SELECT learning_rules.scope AS learning_rules_scope, learning_rules.category AS learning_rules_category, learning_rules.key AS learning_rules_key, learning_rules.value AS learning_rules_value, learning_rules.confidence AS learning_rules_confidence, learning_rules.source AS learning_rules_source, learning_rules.client_id AS learning_rules_client_id, learning_rules.project_id AS learning_rules_project_id, learning_rules.metadata AS learning_rules_metadata, learning_rules.id AS learning_rules_id, learning_rules.created_at AS learning_rules_created_at, learning_rules.updated_at AS learning_rules_updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | SELECT learning_rules.scope AS learning_rules_scope, learning_rules.category AS learning_rules_category, learning_rules.key AS learning_rules_key, learning_rules.value AS learning_rules_value, learning_rules.confidence AS learning_rules_confidence, learning_rules.source AS learning_rules_source, learning_rules.client_id AS learning_rules_client_id, learning_rules.project_id AS learning_rules_project_id, learning_rules.metadata AS learning_rules_metadata, learning_rules.id AS learning_rules_id, learning_rules.created_at AS learning_rules_created_at, learning_rules.updated_at AS learning_rules_updated_at 
+ai-employee-backend  | FROM learning_rules 
+ai-employee-backend  | WHERE learning_rules.id = $1::UUID
+ai-employee-backend  | 2026-07-16 18:14:53,122 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (UUID('88cb0a81-3a45-4f58-8cda-e27f5f38878c'),)
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00018s] (UUID('88cb0a81-3a45-4f58-8cda-e27f5f38878c'),)
+ai-employee-backend  | 2026-07-16 18:14:53,124 INFO sqlalchemy.engine.Engine INSERT INTO learning_rules (scope, category, key, value, confidence, source, client_id, project_id, metadata, id) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::VARCHAR, $7::UUID, $8::UUID, $9::JSONB, $10::UUID) RETURNING learning_rules.created_at, learning_rules.updated_at
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | INSERT INTO learning_rules (scope, category, key, value, confidence, source, client_id, project_id, metadata, id) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::FLOAT, $6::VARCHAR, $7::UUID, $8::UUID, $9::JSONB, $10::UUID) RETURNING learning_rules.created_at, learning_rules.updated_at
+ai-employee-backend  | 2026-07-16 18:14:53,124 INFO sqlalchemy.engine.Engine [generated in 0.00020s] ('client', 'structure', 'IT_commercial_proposal_structure', 'Executive Summary, Sources, Findings, Market Insights, Recommendations', 0.9, 'explicit_preference', UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), None, '{"signal": "\\u0414\\u043b\\u044f IT \\u0432 \\u0434\\u043e\\u043a\\u0443\\u043c\\u0435\\u043d\\u0442\\u0430\\u0445 \\u0442\\u0438\\u043f\\u0430 comm ... (105 characters truncated) ... 435\\u0442 \\u0441\\u0442\\u0440\\u0443\\u043a\\u0442\\u0443\\u0440\\u0430: Executive Summary, Sources, Findings, Market Insights, Recommendations."}', UUID('88cb0a81-3a45-4f58-8cda-e27f5f38878c'))
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | [generated in 0.00020s] ('client', 'structure', 'IT_commercial_proposal_structure', 'Executive Summary, Sources, Findings, Market Insights, Recommendations', 0.9, 'explicit_preference', UUID('4f7ac652-8132-5512-ab8a-9f80107324cf'), None, '{"signal": "\\u0414\\u043b\\u044f IT \\u0432 \\u0434\\u043e\\u043a\\u0443\\u043c\\u0435\\u043d\\u0442\\u0430\\u0445 \\u0442\\u0438\\u043f\\u0430 comm ... (105 characters truncated) ... 435\\u0442 \\u0441\\u0442\\u0440\\u0443\\u043a\\u0442\\u0443\\u0440\\u0430: Executive Summary, Sources, Findings, Market Insights, Recommendations."}', UUID('88cb0a81-3a45-4f58-8cda-e27f5f38878c'))
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.observability.compounding | compounding observed | doc_type=commercial_proposal niche=IT revision_count=0 client_id=4f7ac652-8132-5512-ab8a-9f80107324cf
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.revision.accept | accepted revision persisted | client_id=4f7ac652-8132-5512-ab8a-9f80107324cf items=2 artifact_id=None niche=IT
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"
+ai-employee-backend  | 2026-07-16 18:14:53,799 INFO sqlalchemy.engine.Engine COMMIT
+ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | sqlalchemy.engine.Engine | COMMIT
+ai-employee-backend  | 2026-07-16 18:15:18 | INFO     | trace_id=- | httpx | HTTP Request: GET https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/getUpdates?offset=200134737&timeout=25 "HTTP/1.1 200 OK"
+ai-employee-backend  | INFO:     127.0.0.1:33578 - "GET /health HTTP/1.1" 200 OK

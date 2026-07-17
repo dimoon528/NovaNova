@@ -1,0 +1,113 @@
+L4: ai-employee-backend  | Migrations complete.
+L5: ai-employee-backend  | INFO:     Started server process [1]
+L6: ai-employee-backend  | INFO:     Waiting for application startup.
+L7: ai-employee-backend  | 2026-07-16 18:13:19 | INFO     | trace_id=- | app.main | Starting AI Employee OS backend (env=development)
+L8: ai-employee-backend  | 2026-07-16 18:13:19 | INFO     | trace_id=- | app.adapters.telegram.polling | Telegram long polling started
+L9: ai-employee-backend  | INFO:     Application startup complete.
+L10: ai-employee-backend  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+L15: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | httpx | HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+L17: ai-employee-backend  | /usr/local/lib/python3.12/site-packages/qdrant_client/qdrant_remote.py:282: UserWarning: Qdrant client version 1.18.0 is incompatible with server version 1.12.5. Major versions should match and minor version difference must not exceed 1. Set check_compatibility=False to skip version check.
+L18: ai-employee-backend  |   show_warning(
+L19: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_analysis_skill capabilities=['document_analysis'] enabled=True
+L20: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=brand_style_analysis_skill capabilities=['brand_style_analysis'] enabled=True
+L21: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+L22: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+L23: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=presentation_design_skill capabilities=['presentation_design'] enabled=True
+L24: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=strategy_skill capabilities=['strategy_analysis'] enabled=True
+L25: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=client_intelligence_skill capabilities=['client_intelligence'] enabled=True
+L26: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analytics_skill capabilities=['analytics'] enabled=True
+L27: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=research_skill capabilities=['research'] enabled=True
+L28: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+L29: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+L30: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+L31: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=knowledge_migration_skill capabilities=['knowledge_migration'] enabled=True
+L32: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_skill capabilities=['document_generation', 'document_modification'] enabled=True
+L33: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analysis_skill capabilities=['data_analysis', 'content_analysis'] enabled=True
+L34: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.skills.registry | skill registered | id=file_skill capabilities=['file_processing', 'file_extraction'] enabled=True
+L35: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.agent_runtime.checkpoint.manager | checkpoint manager using Redis
+L36: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.orchestration.store | execution store using Redis
+L37: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+L148: ai-employee-backend  | 2026-07-16 18:14:07 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L149: ai-employee-backend  | 2026-07-16 18:14:08 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L150: ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=3538.52 prompt_tokens=1319 completion_tokens=174 total_tokens=1493
+L151: ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1319 completion_tokens=174 cost_usd=0.000448 day_total_usd=0.0107 trace_id=-
+L152: ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.agents.executive.agent | executive agent analyzed | trace_id=a3d2cfeade5942fc goal=╨б╨╛╨╖╨┤╨░╤В╤М ╨║╨╛╨╝╨╝╨╡╤А╤З╨╡╤Б╨║╨╛╨╡ ╨┐╤А╨╡╨┤╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨┤╨╗╤П ╤Б╨░╨╗╨╛╨╜╨░ ╨║╤А╨░╤Б╨╛╤В╤Л ╨╜╨░ ╨╖╨░╨┐╤Г╤Б╨║ ╤А╨╡╨║╨╗╨░╨╝╤Л ╨▓ Instagram. action=RESEARCH_FIRST attempt=1
+L153: ai-employee-backend  | 2026-07-16 18:14:11 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L154: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L155: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=1082.59 prompt_tokens=269 completion_tokens=17 total_tokens=286
+L156: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=269 completion_tokens=17 cost_usd=0.000086 day_total_usd=0.0108 trace_id=-
+L157: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"
+L158: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.runtime | graph stream started | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c status=started
+L159: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=process_input status=started
+L160: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=process_input status=completed
+L161: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=context_builder status=started
+L179: ai-employee-backend  | FROM artifacts
+L180: ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC
+L183: ai-employee-backend  | FROM artifacts
+L184: ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC
+L292: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | httpx | HTTP Request: POST http://qdrant:6333/collections/knowledge/points/query "HTTP/1.1 200 OK"
+L364: ai-employee-backend  | FROM artifacts
+L365: ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC
+L368: ai-employee-backend  | FROM artifacts
+L369: ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC
+L373: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | context built | trace_id=04753f09ce29400c build_time_ms=85.60 providers=['client', 'project', 'artifact', 'exemplar', 'agency_brand', 'workspace'] context_size=3688
+L374: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=context_builder status=completed
+L375: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executive_agent status=started
+L376: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executive_agent status=completed
+L377: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=skill_resolver status=started
+L378: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=skill_resolver status=completed
+L379: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=planner status=started
+L380: ai-employee-backend  | 2026-07-16 18:14:12 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L381: ai-employee-backend  | 2026-07-16 18:14:14 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L382: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=5025.80 prompt_tokens=2334 completion_tokens=238 total_tokens=2572
+L383: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=2334 completion_tokens=238 cost_usd=0.000772 day_total_usd=0.0116 trace_id=-
+L384: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.planning.planner | task plan created | trace_id=04753f09ce29400c steps=4 attempt=1
+L385: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=planner status=completed
+L386: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=orchestration status=started
+L387: ai-employee-backend  | 2026-07-16 18:14:17 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=orchestration status=completed
+L389: ai-employee-backend  | 2026-07-16 18:14:18 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executor status=started
+L390: ai-employee-backend  | 2026-07-16 18:14:18 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L391: ai-employee-backend  | 2026-07-16 18:14:19 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L393: ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=8030.86 prompt_tokens=1014 completion_tokens=511 total_tokens=1525
+L394: ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1014 completion_tokens=511 cost_usd=0.000458 day_total_usd=0.0120 trace_id=-
+L395: ai-employee-backend  | 2026-07-16 18:14:26 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L396: ai-employee-backend  | 2026-07-16 18:14:27 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L397: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=11757.55 prompt_tokens=1679 completion_tokens=708 total_tokens=2387
+L398: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1679 completion_tokens=708 cost_usd=0.000716 day_total_usd=0.0127 trace_id=-
+L399: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.document_creation.generators.ast_generator | document creation incomplete | trace_id=04753f09ce29400c missing=['╨╕╨╜╤Д╨╛╤А╨╝╨░╤Ж╨╕╤П ╨╛ ╤Ж╨╡╨╗╨╡╨▓╨╛╨╣ ╨░╤Г╨┤╨╕╤В╨╛╤А╨╕╨╕ ╨╕ ╨║╨╛╨╜╨║╤Г╤А╨╡╨╜╤В╨░╤Е ╨▓ Instagram'] attempt=1
+L400: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=executor status=completed
+L402: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=quality_gate status=started
+L403: ai-employee-backend  | 2026-07-16 18:14:38 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L404: ai-employee-backend  | 2026-07-16 18:14:40 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L405: ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=2994.96 prompt_tokens=1819 completion_tokens=124 total_tokens=1943
+L406: ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=1819 completion_tokens=124 cost_usd=0.000583 day_total_usd=0.0133 trace_id=-
+L407: ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.quality.reviewer | reviewer completed | trace_id=04753f09ce29400c status=ESCALATE score=0.00 attempt=1
+L408: ai-employee-backend  | 2026-07-16 18:14:41 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c node_name=quality_gate status=completed
+L409: ai-employee-backend  | 2026-07-16 18:14:42 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"
+L413: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | httpx | HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+L414: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_analysis_skill capabilities=['document_analysis'] enabled=True
+L415: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=brand_style_analysis_skill capabilities=['brand_style_analysis'] enabled=True
+L416: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+L417: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+L418: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=presentation_design_skill capabilities=['presentation_design'] enabled=True
+L419: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=strategy_skill capabilities=['strategy_analysis'] enabled=True
+L420: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=client_intelligence_skill capabilities=['client_intelligence'] enabled=True
+L421: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analytics_skill capabilities=['analytics'] enabled=True
+L422: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=research_skill capabilities=['research'] enabled=True
+L423: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+L424: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+L425: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+L426: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=knowledge_migration_skill capabilities=['knowledge_migration'] enabled=True
+L427: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_skill capabilities=['document_generation', 'document_modification'] enabled=True
+L428: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=analysis_skill capabilities=['data_analysis', 'content_analysis'] enabled=True
+L429: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.skills.registry | skill registered | id=file_skill capabilities=['file_processing', 'file_extraction'] enabled=True
+L430: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.agent_runtime.checkpoint.manager | checkpoint manager using Redis
+L431: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+L538: ai-employee-backend  | 2026-07-16 18:14:50 | INFO     | trace_id=- | app.llm.gateway | LLM request started | trace_id=- model=openai/gpt-4o-mini messages=2
+L539: ai-employee-backend  | 2026-07-16 18:14:51 | INFO     | trace_id=- | httpx | HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK"
+L541: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.llm.gateway | LLM request succeeded | trace_id=- model=openai/gpt-4o-mini latency_ms=2608.94 prompt_tokens=353 completion_tokens=101 total_tokens=454
+L542: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.observability.cost_alerts | llm_cost | model=openai/gpt-4o-mini prompt_tokens=353 completion_tokens=101 cost_usd=0.000136 day_total_usd=0.0135 trace_id=-
+L543: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.learning.extractor | learning extracted | trace_id=- should_learn=True attempt=1
+L566: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.observability.compounding | compounding observed | doc_type=commercial_proposal niche=IT revision_count=0 client_id=4f7ac652-8132-5512-ab8a-9f80107324cf
+L567: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | app.revision.accept | accepted revision persisted | client_id=4f7ac652-8132-5512-ab8a-9f80107324cf items=2 artifact_id=None niche=IT
+L568: ai-employee-backend  | 2026-07-16 18:14:53 | INFO     | trace_id=- | httpx | HTTP Request: POST https://api.telegram.org/bot8966480396:AAHhaok46AOhoCfrPpo5MsHIBnoUzdp4mPc/sendMessage "HTTP/1.1 200 OK"

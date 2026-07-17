@@ -1,0 +1,74 @@
+ai-employee-backend  | /usr/local/lib/python3.12/site-packages/qdrant_client/qdrant_remote.py:282: UserWarning: Qdrant client version 1.18.0 is incompatible with server version 1.12.5. Major versions should match and minor version difference must not exceed 1. Set check_compatibility=False to skip version check.
+ai-employee-backend  |   show_warning(
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+ai-employee-backend  | 2026-07-16 18:23:55 | INFO     | trace_id=- | app.orchestration.store | execution store using Redis
+ai-employee-backend  | 2026-07-16 18:23:56 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.agent_runtime.runtime | graph stream started | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf status=started
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=process_input status=started
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=process_input status=completed
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=context_builder status=started
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.context.builder | context built | trace_id=77f9f8ae70ca4fdf build_time_ms=96.81 providers=['client', 'project', 'artifact', 'knowledge', 'exemplar', 'agency_brand', 'workspace'] context_size=9363
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=context_builder status=completed
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=executive_agent status=started
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=executive_agent status=completed
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=skill_resolver status=started
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=skill_resolver status=completed
+ai-employee-backend  | 2026-07-16 18:24:01 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=planner status=started
+ai-employee-backend  | 2026-07-16 18:24:06 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=planner status=completed
+ai-employee-backend  | 2026-07-16 18:24:06 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=orchestration status=started
+ai-employee-backend  | 2026-07-16 18:24:06 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=orchestration status=completed
+ai-employee-backend  | 2026-07-16 18:24:06 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=executor status=started
+ai-employee-backend  | 2026-07-16 18:24:23 | INFO     | trace_id=- | app.document_creation.generators.ast_generator | document ast generated | trace_id=77f9f8ae70ca4fdf nodes=16 attempt=1
+ai-employee-backend  | 2026-07-16 18:24:38 | INFO     | trace_id=- | app.document_writing.writer | document content written | trace_id=77f9f8ae70ca4fdf nodes=16 placeholders 5тЖТ0 attempt=1
+ai-employee-backend  | 2026-07-16 18:24:38 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=executor status=completed
+ai-employee-backend  | 2026-07-16 18:24:38 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=quality_gate status=started
+ai-employee-backend  | 2026-07-16 18:24:42 | INFO     | trace_id=- | app.quality.reviewer | reviewer completed | trace_id=77f9f8ae70ca4fdf status=REVISE score=0.60 attempt=1
+ai-employee-backend  | 2026-07-16 18:24:42 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=quality_gate status=completed
+ai-employee-backend  | 2026-07-16 18:24:42 | INFO     | trace_id=- | app.revision.nodes.revision_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=revision status=started
+ai-employee-backend  | 2026-07-16 18:25:06 | INFO     | trace_id=- | app.revision.agent | revision planned | trace_id=77f9f8ae70ca4fdf changes=2 attempt=1
+ai-employee-backend  | 2026-07-16 18:25:06 | INFO     | trace_id=- | app.revision.nodes.revision_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=revision status=completed
+ai-employee-backend  | 2026-07-16 18:25:06 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=quality_gate status=started
+ai-employee-backend  | 2026-07-16 18:25:11 | INFO     | trace_id=- | app.quality.reviewer | reviewer completed | trace_id=77f9f8ae70ca4fdf status=REVISE score=0.70 attempt=1
+ai-employee-backend  | 2026-07-16 18:25:11 | INFO     | trace_id=- | app.quality.nodes.quality_gate_node | graph node execution | execution_id=b87f5687d6b24ac0b8bebab6b361249a trace_id=77f9f8ae70ca4fdf node_name=quality_gate status=completed
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_creation_skill capabilities=['document_creation'] enabled=True
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.skills.registry | skill registered | id=content_writer_skill capabilities=['document_writing'] enabled=True
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.skills.registry | skill registered | id=document_render_skill capabilities=['document_rendering'] enabled=True
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.skills.registry | skill registered | id=quality_review_skill capabilities=['quality_review'] enabled=True
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.skills.registry | skill registered | id=revision_skill capabilities=['document_revision'] enabled=True
+ai-employee-backend  | 2026-07-16 18:25:23 | INFO     | trace_id=- | app.agent_runtime.graph.builder | graph compiled | nodes=['process_input', 'context_builder', 'executive_agent', 'chat_response', 'skill_resolver', 'planner', 'orchestration', 'executor', 'document_creation', 'document_render', 'quality_gate', 'revision'] edges=8 conditional_edges=3 checkpointing=True
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.agent_runtime.runtime | graph stream started | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b status=started
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=process_input status=started
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.agent_runtime.graph.nodes | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=process_input status=completed
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=context_builder status=started
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | FROM artifacts 
+ai-employee-backend  | WHERE artifacts.project_id = $1::UUID ORDER BY artifacts.created_at DESC 
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.context.builder | context built | trace_id=49f7bc14dacb4b9b build_time_ms=34.86 providers=['client', 'project', 'artifact', 'knowledge', 'exemplar', 'agency_brand', 'workspace'] context_size=8536
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.context.builder | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=context_builder status=completed
+ai-employee-backend  | 2026-07-16 18:25:25 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=executive_agent status=started
+ai-employee-backend  | 2026-07-16 18:25:29 | INFO     | trace_id=- | app.agents.executive.node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=executive_agent status=completed
+ai-employee-backend  | 2026-07-16 18:25:29 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=skill_resolver status=started
+ai-employee-backend  | 2026-07-16 18:25:29 | INFO     | trace_id=- | app.skills.resolver | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=skill_resolver status=completed
+ai-employee-backend  | 2026-07-16 18:25:29 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=planner status=started
+ai-employee-backend  | 2026-07-16 18:25:33 | INFO     | trace_id=- | app.planning.nodes.planner_node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=planner status=completed
+ai-employee-backend  | 2026-07-16 18:25:33 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=orchestration status=started
+ai-employee-backend  | 2026-07-16 18:25:33 | INFO     | trace_id=- | app.orchestration.nodes.orchestration_node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=orchestration status=completed
+ai-employee-backend  | 2026-07-16 18:25:34 | INFO     | trace_id=- | app.planning.nodes.executor_node | graph node execution | execution_id=4347747f957444a5859afd91d92928c2 trace_id=49f7bc14dacb4b9b node_name=executor status=started
+ai-employee-backend  | 2026-07-16 18:25:51 | INFO     | trace_id=- | app.document_creation.generators.ast_generator | document ast generated | trace_id=49f7bc14dacb4b9b nodes=16 attempt=1

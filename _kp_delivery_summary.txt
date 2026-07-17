@@ -1,0 +1,8 @@
+SUMMARY
+UTC window: 18:13-18:15 (= local 22:13-22:15 UTC+4)
+No ERROR/exception/Traceback/MinIO/sendDocument in last 15m
+KP execution_id=a765e2abbf174d2f89667a7baf816bf3 trace_id=04753f09ce29400c
+document_render node never started
+document creation incomplete; quality ESCALATE score=0.00
+accepted revision persisted artifact_id=None
+Telegram: only sendMessage (3x), never sendDocument
