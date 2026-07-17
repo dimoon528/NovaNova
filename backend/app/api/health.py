@@ -1,5 +1,6 @@
 import logging
 
+import httpx
 from fastapi import APIRouter, Request, Response, status
 from minio import Minio
 
@@ -28,6 +29,44 @@ def check_minio() -> tuple[bool, str]:
         return False, str(exc)
 
 
+async def check_whisper() -> tuple[str, str]:
+    """Return (status, detail). status: up | down | disabled."""
+    settings = get_settings()
+    if not getattr(settings, "transcription_enabled", False):
+        return "disabled", "TRANSCRIPTION_ENABLED=false"
+    base = (getattr(settings, "transcription_base_url", "") or "").rstrip("/")
+    if not base:
+        return "down", "TRANSCRIPTION_BASE_URL empty"
+    # OpenAI-compatible servers often expose /models; fall back to base.
+    candidates = [f"{base}/models", base.removesuffix("/v1") + "/health", base]
+    last_error = "unreachable"
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            for url in candidates:
+                try:
+                    response = await client.get(url)
+                    if response.status_code < 500:
+                        return "up", f"ok ({response.status_code} {url})"
+                    last_error = f"HTTP {response.status_code} {url}"
+                except Exception as exc:
+                    last_error = str(exc)
+    except Exception as exc:
+        last_error = str(exc)
+    logger.warning("Whisper health check failed: %s", last_error)
+    return "down", last_error
+
+
+def check_vision() -> tuple[str, str]:
+    """Soft check — Vision uses OpenRouter, not a local service."""
+    settings = get_settings()
+    if not getattr(settings, "vision_enabled", False):
+        return "disabled", "VISION_ENABLED=false"
+    key = settings.openrouter_api_key or ""
+    if not key or key == "change-me":
+        return "degraded", "OPENROUTER_API_KEY not configured"
+    return "up", f"model={getattr(settings, 'vision_model', '')}"
+
+
 async def build_readiness_payload(request: Request) -> dict:
     settings = get_settings()
 
@@ -35,15 +74,25 @@ async def build_readiness_payload(request: Request) -> dict:
     redis_ok, redis_msg = await check_redis(settings)
     qdrant_ok, qdrant_msg = check_qdrant(settings)
     minio_ok, minio_msg = check_minio()
+    whisper_status, whisper_msg = await check_whisper()
+    vision_status, vision_msg = check_vision()
 
     services = {
         "postgres": {"status": "up" if postgres_ok else "down", "detail": postgres_msg},
         "redis": {"status": "up" if redis_ok else "down", "detail": redis_msg},
         "qdrant": {"status": "up" if qdrant_ok else "down", "detail": qdrant_msg},
         "minio": {"status": "up" if minio_ok else "down", "detail": minio_msg},
+        "whisper": {"status": whisper_status, "detail": whisper_msg},
+        "vision": {"status": vision_status, "detail": vision_msg},
     }
 
-    all_up = all(s["status"] == "up" for s in services.values())
+    # Core infra must be up. Whisper is required only when transcription is enabled.
+    # Vision degraded does not block ready (OpenRouter outage ≠ process unhealthy).
+    required_up = ["postgres", "redis", "qdrant", "minio"]
+    if whisper_status != "disabled":
+        required_up.append("whisper")
+
+    all_up = all(services[name]["status"] == "up" for name in required_up)
     trace_id = getattr(request.state, "trace_id", "-")
 
     return {

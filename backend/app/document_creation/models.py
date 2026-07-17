@@ -11,6 +11,7 @@ class DocumentCreationRequest(BaseModel):
     context: dict[str, Any] = Field(default_factory=dict)
     brand_profile: BrandProfile | None = None
     document_type: str | None = None
+    deliverable_kind: str | None = None
     requirements: list[str] = Field(default_factory=list)
 
 

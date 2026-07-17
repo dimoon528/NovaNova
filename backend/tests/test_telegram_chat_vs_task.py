@@ -80,7 +80,7 @@ async def test_greeting_does_not_start_execution(
     )
     executive = FakeExecutiveAgent(
         action="RESPOND",
-        response_message="Привет! Я NOVA, AI-сотрудник агентства.",
+        response_message="should not be used for local greeting",
     )
     flow = build_flow(
         runtime,
@@ -94,10 +94,11 @@ async def test_greeting_does_not_start_execution(
     result = await flow.handle_message(_request("Привет"))
 
     assert result["intent"] == "chat"
+    assert result.get("local_reply") is True
     assert runtime.calls == []
-    assert executive.calls and executive.calls[0]["user_input"] == "Привет"
-    assert sender.sent[-1]["text"] == "Привет! Я NOVA, AI-сотрудник агентства."
-    assert sender.sent[0]["text"] != "🧠 NOVA анализирует задачу"
+    assert executive.calls == []
+    assert "NOVA" in sender.sent[-1]["text"]
+    assert sender.sent[0]["text"] != "Работаю над задачей…"
 
 
 @pytest.mark.asyncio
@@ -144,7 +145,7 @@ async def test_task_request_starts_execution_pipeline(
     assert len(runtime.calls) == 1
     assert runtime.calls[0]["mode"] == "stream"
     assert runtime.calls[0]["user_input"] == "Создай презентацию"
-    assert sender.sent[0]["text"] == "🧠 NOVA анализирует задачу"
+    assert sender.sent[0]["text"] == "Работаю над задачей…"
 
 
 @pytest.mark.asyncio
@@ -184,5 +185,5 @@ async def test_task_execution_preserves_telegram_progress_ux(
     await flow.handle_message(_request("Подготовь стратегию"))
 
     assert runtime.calls
-    assert sender.sent[0]["text"] == "🧠 NOVA анализирует задачу"
+    assert sender.sent[0]["text"] == "Работаю над задачей…"
     assert sender.edited

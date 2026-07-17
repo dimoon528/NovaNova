@@ -11,6 +11,8 @@ class ASTNodeType(str, enum.Enum):
     HEADING = "heading"
     PARAGRAPH = "paragraph"
     TABLE = "table"
+    TABLE_ROW = "table_row"
+    TABLE_CELL = "table_cell"
     IMAGE = "image"
 
 

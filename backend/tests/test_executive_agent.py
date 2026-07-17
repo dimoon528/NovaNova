@@ -86,6 +86,7 @@ async def test_vague_request_asks_clarification(settings: Settings) -> None:
             summary="Запрос слишком расплывчатый, непонятно что улучшать",
             action="ASK_CLARIFICATION",
             next_action="request_information",
+            missing_information=["неясен объект улучшения", "нет критериев успеха"],
             clarification_question="Что именно нужно улучшить? Уточните объект и критерии.",
         ),
     )

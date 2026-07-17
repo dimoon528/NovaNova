@@ -104,7 +104,7 @@ def creation_ast_json(
                         },
                         {
                             "node_type": "paragraph",
-                            "content": "[Client overview section]",
+                            "content": "Клиент — B2B SaaS компания с фокусом на автоматизацию продаж.",
                             "attributes": {},
                             "children": [],
                         },
@@ -123,7 +123,7 @@ def creation_ast_json(
                         },
                         {
                             "node_type": "paragraph",
-                            "content": "[Services description section]",
+                            "content": "Пакет включает стратегию, контент и медиаплан на 3 месяца.",
                             "attributes": {},
                             "children": [],
                         },
@@ -209,7 +209,7 @@ def revision_json(
                         },
                         {
                             "node_type": "paragraph",
-                            "content": "[Revised content placeholder]",
+                            "content": "Мы усилили блок выгод и убрали лишние общие формулировки.",
                             "attributes": {},
                             "children": [],
                         },

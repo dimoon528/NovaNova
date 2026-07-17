@@ -5,6 +5,7 @@ CHAT_DECISIONS = {
     DecisionType.ASK_CLARIFICATION.value,
 }
 TASK_DECISIONS = {
+    DecisionType.RESEARCH_FIRST.value,
     DecisionType.CREATE_PLAN.value,
     DecisionType.EXECUTE.value,
 }

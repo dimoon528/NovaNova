@@ -4,7 +4,7 @@ from typing import Any
 
 from app.core.config import Settings, get_settings
 from app.core.logging import trace_id_var
-from app.llm.exceptions import LLMProviderError
+from app.llm.exceptions import LLMError, LLMProviderError, NON_RETRYABLE_LLM_ERRORS
 from app.llm.interfaces.provider import LLMProvider
 from app.llm.models import LLMMessage, LLMRequest, LLMResponse
 from app.llm.providers.openrouter import OpenRouterProvider
@@ -36,6 +36,9 @@ class LLMGateway:
                     used_fallback=index > 0,
                     model_failed=models[index - 1] if index > 0 else None,
                 )
+            except NON_RETRYABLE_LLM_ERRORS:
+                # Auth / credits / misconfig — fallback models will not help.
+                raise
             except LLMProviderError as exc:
                 last_error = exc
                 if index < len(models) - 1:
@@ -67,6 +70,43 @@ class LLMGateway:
             metadata=metadata or {},
         )
         return await self.chat(request)
+
+    async def vision(
+        self,
+        prompt: str,
+        images: list[tuple[bytes, str]],
+        *,
+        model: str | None = None,
+        system: str | None = None,
+        max_tokens: int | None = 1200,
+    ) -> str:
+        """Describe/analyze images with a multimodal model. ``images`` = (bytes, mime)."""
+        import base64
+
+        parts: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+        for data, mime in images:
+            b64 = base64.b64encode(data).decode("ascii")
+            parts.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{mime or 'image/jpeg'};base64,{b64}"},
+                }
+            )
+
+        messages: list[LLMMessage] = []
+        if system:
+            messages.append(LLMMessage(role="system", content=system))
+        messages.append(LLMMessage(role="user", content_parts=parts))
+
+        response = await self.chat(
+            LLMRequest(
+                messages=messages,
+                model=model or getattr(self._settings, "vision_model", None),
+                temperature=0.3,
+                max_tokens=max_tokens,
+            )
+        )
+        return response.content
 
     async def _invoke(
         self,
@@ -108,6 +148,17 @@ class LLMGateway:
                 response.usage.completion_tokens,
                 response.usage.total_tokens,
             )
+            try:
+                from app.observability.cost_alerts import get_cost_alert_tracker
+
+                get_cost_alert_tracker().record_success(
+                    model=response.model or model,
+                    prompt_tokens=response.usage.prompt_tokens,
+                    completion_tokens=response.usage.completion_tokens,
+                    trace_id=trace_id,
+                )
+            except Exception:
+                pass
             response.metadata = {
                 **request.metadata,
                 **response.metadata,
@@ -117,7 +168,7 @@ class LLMGateway:
                 "fallback_model": model if used_fallback else None,
             }
             return response
-        except LLMProviderError as exc:
+        except LLMError as exc:
             latency_ms = (time.perf_counter() - started) * 1000
             logger.error(
                 "LLM request failed | trace_id=%s model=%s latency_ms=%.2f error=%s",
@@ -127,6 +178,12 @@ class LLMGateway:
                 str(exc),
                 extra=log_extra,
             )
+            try:
+                from app.observability.cost_alerts import get_cost_alert_tracker
+
+                get_cost_alert_tracker().record_error(error=str(exc), trace_id=trace_id)
+            except Exception:
+                pass
             raise
         except Exception as exc:
             latency_ms = (time.perf_counter() - started) * 1000
@@ -138,6 +195,12 @@ class LLMGateway:
                 str(exc),
                 extra=log_extra,
             )
+            try:
+                from app.observability.cost_alerts import get_cost_alert_tracker
+
+                get_cost_alert_tracker().record_error(error=str(exc), trace_id=trace_id)
+            except Exception:
+                pass
             raise LLMProviderError(str(exc)) from exc
 
 

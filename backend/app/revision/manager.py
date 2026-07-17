@@ -7,7 +7,12 @@ from app.document_renderer.models import OutputFormat, RenderRequest
 from app.document_renderer.renderer import DocumentRendererService, RenderArtifactService
 from app.revision.agent import RevisionAgent
 from app.revision.models import RevisionRequest, RevisionResult, RevisionStatus
-from app.revision.policies.revision_policy import can_auto_revise, next_revision_count, should_wait_for_user
+from app.revision.policies.revision_policy import (
+    can_auto_revise,
+    can_user_revise,
+    next_revision_count,
+    should_wait_for_user,
+)
 from app.schemas.artifact import ArtifactNewVersionRequest
 from app.services.artifact_service import ArtifactService
 
@@ -41,23 +46,34 @@ class RevisionManager:
         project_id: UUID | None = None,
         output_format: str = "docx",
         trace_id: str = "-",
+        user_driven: bool = False,
     ) -> RevisionResult:
-        if should_wait_for_user(request.revision_count):
-            return RevisionResult(
-                artifact_id=request.source_artifact_id,
-                summary="Automatic revision limit reached — waiting for user decision",
-                status=RevisionStatus.WAITING_USER,
-                document_ast=document_ast,
-                metadata={"revision_count": request.revision_count},
-            )
+        if user_driven:
+            if not can_user_revise(request.revision_count):
+                return RevisionResult(
+                    artifact_id=request.source_artifact_id,
+                    summary="Достигнут лимит раундов правок в этой задаче. Примите версию или начните новую задачу.",
+                    status=RevisionStatus.WAITING_USER,
+                    document_ast=document_ast,
+                    metadata={"revision_count": request.revision_count, "user_driven": True},
+                )
+        else:
+            if should_wait_for_user(request.revision_count):
+                return RevisionResult(
+                    artifact_id=request.source_artifact_id,
+                    summary="Automatic revision limit reached — waiting for user decision",
+                    status=RevisionStatus.WAITING_USER,
+                    document_ast=document_ast,
+                    metadata={"revision_count": request.revision_count},
+                )
 
-        if not can_auto_revise(request.revision_count):
-            return RevisionResult(
-                artifact_id=request.source_artifact_id,
-                summary="Revision not allowed by policy",
-                status=RevisionStatus.WAITING_USER,
-                document_ast=document_ast,
-            )
+            if not can_auto_revise(request.revision_count):
+                return RevisionResult(
+                    artifact_id=request.source_artifact_id,
+                    summary="Revision not allowed by policy",
+                    status=RevisionStatus.WAITING_USER,
+                    document_ast=document_ast,
+                )
 
         working_request = request.model_copy(
             update={"revision_count": next_revision_count(request.revision_count)}
@@ -139,15 +155,22 @@ class RevisionManager:
             and render_result.file_bytes is not None
         ):
             artifact_id = UUID(str(revision_request.source_artifact_id))
+            change_description = (
+                (revision_request.user_feedback or "")[:200]
+                or "Revision update"
+            )
+            if not revision_request.user_feedback:
+                change_description = "Automatic quality revision"
             version = await self._artifact_service.create_new_version(
                 artifact_id,
                 ArtifactNewVersionRequest(
-                    change_description="Automatic quality revision",
+                    change_description=change_description,
                     metadata={
                         "generated_by": "revision_manager",
                         "revision_count": revision_request.revision_count,
                         "suggested_changes": revision_request.suggested_changes,
                         "user_feedback": revision_request.user_feedback,
+                        "revision_intents": (revision_request.metadata or {}).get("revision_intents"),
                         **(render_result.metadata or {}),
                     },
                 ),

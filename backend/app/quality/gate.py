@@ -53,6 +53,7 @@ class QualityGate:
             self._style_check.run(
                 brand_profile=context.get("brand_profile"),
                 render_result=context.get("render_result"),
+                require_brand_profile=not bool(context.get("attachment_rewrite")),
             )
         )
         return issues

@@ -114,7 +114,7 @@ class ExecutorNode:
                 plan,
                 self._registry,
                 execution_state,
-                execution_context=state.get("execution_context") or {},
+                execution_context=_execution_context_for_orchestrator(state),
                 trace_id=state.get("trace_id", "-"),
             )
             telegram_progress = self._progress.build_telegram_progress(
@@ -212,6 +212,8 @@ class QualityCheckNode:
 
 def _merge_skill_results(plan: TaskPlan) -> dict[str, object]:
     updates: dict[str, object] = {}
+    render_results: list[dict[str, object]] = []
+    artifact_ids: list[str] = []
     for step in plan.steps:
         if not step.result:
             continue
@@ -219,8 +221,16 @@ def _merge_skill_results(plan: TaskPlan) -> dict[str, object]:
             updates["document_ast"] = step.result["document_ast"]
         if step.result.get("document_creation_result"):
             updates["document_creation_result"] = step.result["document_creation_result"]
+        if step.result.get("content_write_result"):
+            updates["content_write_result"] = step.result["content_write_result"]
         if step.result.get("render_result"):
-            updates["render_result"] = step.result["render_result"]
+            render = step.result["render_result"]
+            updates["render_result"] = render
+            if isinstance(render, dict):
+                render_results.append(render)
+                raw_id = render.get("artifact_id")
+                if raw_id and str(raw_id) not in artifact_ids:
+                    artifact_ids.append(str(raw_id))
         if step.result.get("research_result"):
             updates["research_result"] = step.result["research_result"]
         if step.result.get("strategy_result"):
@@ -231,7 +241,42 @@ def _merge_skill_results(plan: TaskPlan) -> dict[str, object]:
             updates["analytics_result"] = step.result["analytics_result"]
         if step.result.get("client_intelligence_result"):
             updates["client_intelligence_result"] = step.result["client_intelligence_result"]
+    if render_results:
+        updates["render_results"] = render_results
+    if artifact_ids:
+        updates["artifact_ids"] = artifact_ids
     return updates
+
+
+def _execution_context_for_orchestrator(state: AgentState) -> dict[str, object]:
+    """Merge execution_context + context + metadata so render can store artifacts."""
+    merged: dict[str, object] = {}
+    for source in (
+        state.get("execution_context") or {},
+        state.get("context") or {},
+    ):
+        if isinstance(source, dict):
+            merged.update(source)
+    metadata = state.get("metadata") if isinstance(state.get("metadata"), dict) else {}
+    for key in (
+        "client_id",
+        "project_id",
+        "business_client_id",
+        "client_name",
+        "deliverable_kind",
+        "deliverable_kinds",
+        "document_title",
+        "attachment_rewrite",
+    ):
+        if metadata.get(key) is not None and merged.get(key) is None:
+            merged[key] = metadata[key]
+    if merged.get("business_client_id") and not merged.get("client_id"):
+        merged["client_id"] = merged["business_client_id"]
+    if metadata:
+        nested_meta = dict(merged.get("metadata") or {}) if isinstance(merged.get("metadata"), dict) else {}
+        nested_meta.update(metadata)
+        merged["metadata"] = nested_meta
+    return merged
 
 
 def _log_node(state: AgentState, node_name: str, status: str) -> None:

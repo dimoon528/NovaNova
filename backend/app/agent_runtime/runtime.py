@@ -56,6 +56,7 @@ def build_executive_graph(
     capability_registry: CapabilityRegistry | None = None,
     checkpoint_manager: CheckpointManager | None = None,
     learning_manager: "LearningManager | None" = None,
+    artifact_service: Any | None = None,
 ) -> CompiledStateGraph:
     """Build executive workflow with context, skills, and decision nodes."""
     registry = capability_registry or create_capability_registry()
@@ -81,7 +82,7 @@ def build_executive_graph(
     builder.add_node(QualityGateNode(QualityGate(ReviewerAgent(llm_gateway))))
     builder.add_node(
         RevisionNode(
-            RevisionManager(RevisionAgent(llm_gateway)),
+            RevisionManager(RevisionAgent(llm_gateway), artifact_service=artifact_service),
             learning_manager=learning_manager,
         )
     )
@@ -95,6 +96,7 @@ def create_agent_runtime(
     context_builder: ContextBuilder | None = None,
     capability_registry: CapabilityRegistry | None = None,
     learning_manager: "LearningManager | None" = None,
+    artifact_service: Any | None = None,
 ) -> "AgentRuntime":
     manager = checkpoint_manager or InMemoryCheckpointManager()
     gateway = llm_gateway or create_llm_gateway()
@@ -104,6 +106,7 @@ def create_agent_runtime(
         context_builder=context_builder,
         capability_registry=capability_registry,
         learning_manager=learning_manager,
+        artifact_service=artifact_service,
     )
     return AgentRuntime(graph=graph, checkpoint_manager=manager)
 
@@ -207,6 +210,131 @@ class AgentRuntime:
             )
             raise GraphExecutionError(
                 f"Workflow stream failed: {exc}",
+                execution_id=execution_id,
+                trace_id=trace_id,
+            ) from exc
+
+    def save_checkpoint(self, execution_id: str, state: AgentState | dict[str, Any]) -> None:
+        payload = dict(state)
+        payload["execution_id"] = execution_id
+        self._checkpoint_manager.save(execution_id, payload)
+
+    def load_checkpoint(self, execution_id: str) -> AgentState | None:
+        return self._checkpoint_manager.load(execution_id)
+
+    def _prepare_approval_resume_state(
+        self,
+        execution_id: str,
+        *,
+        metadata_updates: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        saved = self._checkpoint_manager.load(execution_id)
+        if saved is None:
+            raise GraphExecutionError(
+                f"No checkpoint to resume for execution_id={execution_id}",
+                execution_id=execution_id,
+            )
+
+        state = dict(saved)
+        metadata = dict(state.get("metadata") or {})
+        if metadata_updates:
+            metadata.update(metadata_updates)
+        metadata["auto_approve"] = True
+        metadata["resume_from_approval"] = True
+        if state.get("decision"):
+            metadata["executive_decision_seed"] = state["decision"]
+        if state.get("understanding"):
+            metadata["executive_understanding_seed"] = state["understanding"]
+
+        state["execution_id"] = execution_id
+        state["metadata"] = metadata
+        state["status"] = "resuming"
+        return state
+
+    async def resume(
+        self,
+        execution_id: str,
+        *,
+        metadata_updates: dict[str, Any] | None = None,
+    ) -> AgentState:
+        """Continue a waiting_approval run without re-planning (same checkpoint)."""
+        state = self._prepare_approval_resume_state(
+            execution_id,
+            metadata_updates=metadata_updates,
+        )
+        trace_id = str(state.get("trace_id") or uuid.uuid4().hex[:16])
+        config = {"configurable": {"thread_id": f"{execution_id}:approved"}}
+
+        logger.info(
+            "graph resume started | execution_id=%s trace_id=%s status=resuming",
+            execution_id,
+            trace_id,
+        )
+        try:
+            result = await self._graph.ainvoke(state, config)
+            final_state = dict(_ensure_agent_state(result))
+            final_state["execution_id"] = execution_id
+            self._checkpoint_manager.save(execution_id, final_state)
+            logger.info(
+                "graph resume completed | execution_id=%s trace_id=%s status=%s",
+                execution_id,
+                trace_id,
+                final_state.get("status", "unknown"),
+            )
+            return final_state
+        except Exception as exc:
+            logger.error(
+                "graph resume failed | execution_id=%s trace_id=%s status=failed error=%s",
+                execution_id,
+                trace_id,
+                exc,
+            )
+            raise GraphExecutionError(
+                f"Workflow resume failed: {exc}",
+                execution_id=execution_id,
+                trace_id=trace_id,
+            ) from exc
+
+    async def stream_resume(
+        self,
+        execution_id: str,
+        *,
+        metadata_updates: dict[str, Any] | None = None,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Stream continuation of a waiting_approval run from checkpoint."""
+        state = self._prepare_approval_resume_state(
+            execution_id,
+            metadata_updates=metadata_updates,
+        )
+        trace_id = str(state.get("trace_id") or uuid.uuid4().hex[:16])
+        config = {"configurable": {"thread_id": f"{execution_id}:approved"}}
+
+        logger.info(
+            "graph resume stream started | execution_id=%s trace_id=%s status=resuming",
+            execution_id,
+            trace_id,
+        )
+        yield {
+            "__resume__": {
+                "execution_id": execution_id,
+                "trace_id": trace_id,
+                "status": "resuming",
+                "metadata": state.get("metadata"),
+                "task_plan": state.get("task_plan"),
+            }
+        }
+        try:
+            async for event in self._graph.astream(state, config, stream_mode="updates"):
+                yield event
+        except Exception as exc:
+            logger.error(
+                "graph resume stream failed | execution_id=%s trace_id=%s status=failed error=%s",
+                execution_id,
+                trace_id,
+                exc,
+            )
+            raise GraphExecutionError(
+                f"Workflow resume stream failed: {exc}",
                 execution_id=execution_id,
                 trace_id=trace_id,
             ) from exc

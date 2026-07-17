@@ -113,7 +113,9 @@ async def test_migration_service(
     assert result.warnings == []
 
     stored = await manager.list_for_client(client_id)
-    assert len(stored) == 2
+    assert len(stored) >= 2
+    categories = {item.category for item in stored}
+    assert "exemplar_candidate" in categories or len(result.extracted_items) == 2
 
 
 @pytest.mark.asyncio

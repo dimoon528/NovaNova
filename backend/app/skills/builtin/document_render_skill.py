@@ -1,12 +1,16 @@
 from typing import Any
 from uuid import UUID
 
+import logging
+
 from app.brand_style.models import BrandProfile
 from app.document_intelligence.ast.models import DocumentAST
 from app.document_renderer.models import OutputFormat, RenderRequest
 from app.document_renderer.renderer import DocumentRendererService, RenderArtifactService
 from app.skills.base.skill import BaseSkill
 from app.skills.models import Capability, SkillMetadata
+
+logger = logging.getLogger(__name__)
 
 
 class DocumentRenderSkill(BaseSkill):
@@ -66,7 +70,12 @@ class DocumentRenderSkill(BaseSkill):
 
         brand_profile = None
         brand_raw = payload.get("brand_profile")
-        if brand_raw is not None:
+        if brand_raw is None:
+            from app.brand_style.resolve import resolve_brand_profile
+
+            context = payload.get("context") or {}
+            brand_profile = resolve_brand_profile(payload=payload, context=context)
+        else:
             brand_profile = (
                 brand_raw if isinstance(brand_raw, BrandProfile) else BrandProfile.model_validate(brand_raw)
             )
@@ -100,6 +109,13 @@ class DocumentRenderSkill(BaseSkill):
         if payload.get("store_artifact") and request.client_id and request.project_id:
             render_result = await self._artifact_service.render_and_store(request)
         else:
+            if payload.get("store_artifact"):
+                logger.warning(
+                    "artifact store skipped | client_id=%s project_id=%s has_service=%s",
+                    request.client_id,
+                    request.project_id,
+                    self._artifact_service._artifact_service is not None,
+                )
             render_result = self._renderer_service.render(request)
 
         render_payload = render_result.model_dump(mode="json", exclude={"file_bytes"})

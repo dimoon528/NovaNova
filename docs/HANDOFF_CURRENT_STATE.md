@@ -2,7 +2,7 @@
 
 Документ для передачи другому разработчику. Описывает **что реально есть сейчас**, а не только целевую архитектуру из `PROJECT_CONTEXT.md` / `ROADMAP.md` (они частично устарели).
 
-Дата среза: **2026-07-16**.
+Дата среза: **2026-07-17**.
 
 ---
 
@@ -121,8 +121,8 @@ docker compose exec backend python -c "from app.adapters.telegram.local_replies 
 - **Простой чат:** ответ сразу новым сообщением, **без** «Смотрю…».
 - **Реальная задача:** статус `Работаю над задачей…` + edit progress.
 - Локальные ответы без LLM: приветствия + курс доллара ЦБ (`local_replies.py`).
-- Честный отказ на фото / voice / unsupported media (`status_copy.py` + `dispatcher.py`).
-- Approval / cancel / revise / retry клавиатуры — в коде и тестах.
+- Честный отказ на unsupported media; **фото / voice / document принимаются** через `MediaIngestor` (Stage 7).
+- Approval / cancel / revise / **accept** / retry — в коде и тестах; accept пишет exemplar + knowledge (`revision/accept.py`).
 
 ### LLM
 - Единый `LLMGateway` + OpenRouter provider.
@@ -144,10 +144,25 @@ docker compose exec backend python -c "from app.adapters.telegram.local_replies 
 
 ### Документы / skills
 - Pipeline документов / презентаций / strategy / quality / revision — в коде.
+- **Content Writer** (`document_writing/`) — полный текст КП по AST, не только skeleton.
+- **Quality reviewer** видит excerpt текста AST, не только флаг `document_ast present`.
 - HERALD Word chrome на DOCX.
-- Capability registry: document_analysis, brand_style, document_creation, presentation_design, strategy, client_intelligence, analytics, research, document_render, quality_review, revision, knowledge_migration, document, analysis, file.
+- Capability registry: document_analysis, brand_style, document_creation, content_writer, presentation_design, strategy, client_intelligence, analytics, research, document_render, quality_review, revision, knowledge_migration, document, analysis, file.
 
-### Инфра
+### Multimodal (Stage 7)
+- `MediaIngestor`: photo → Vision (OpenRouter), voice/audio → local Whisper, document → extract text.
+- API: `POST /api/v1/execution/run-media` (multipart).
+- Defaults: `VISION_ENABLED=true`, `TRANSCRIPTION_ENABLED=true` (согласовано с compose).
+- `/ready` проверяет Whisper (HTTP) и Vision (ключ OpenRouter).
+
+### Memory / learning / compounding
+- `persist_memory_candidates` после успешного run (Telegram + API `/execution/run`).
+- Accept-flow: Telegram callback + `POST /api/v1/execution/accept`.
+- Compounding metrics (`observability/compounding.py`) — **Redis persist**, отчёт `GET /api/v1/observability/compounding`.
+
+### Инфра / hardening (Stage 8 код)
+- Redis checkpoint + execution store (resume переживает restart).
+- Cost/error alerts, `trace_id`, backup scripts.
 - FastAPI, Alembic, Postgres, Redis, Qdrant, MinIO.
 - `/health`, `/ready`.
 - CI: ruff + pytest + docker build (`.github/workflows/ci.yml`).
@@ -161,8 +176,10 @@ docker compose exec backend python -c "from app.adapters.telegram.local_replies 
 | Общий LLM-чат / задачи на проде | **Blocked**: OpenRouter 402 (нет кредитов) |
 | Live research на проде | **Blocked** теми же кредитами |
 | Archive watcher в проде | Код есть, **выключен** |
-| Vision (фото/сканы) | **Не в этой ветке**. Честный decline. Смотреть **PR #3** |
-| Whisper / расшифровка звонков | **Не в этой ветке**. Decline + env placeholders. Цель: **локальный** Whisper. PR #3 |
+| Vision (фото/сканы) | **В коде** (Stage 7). Prod smoke — открыт (нужны кредиты OpenRouter) |
+| Whisper / расшифровка | **В коде** (local Whisper в compose). Prod smoke — открыт |
+| Exemplars из storage | **В коде** (`ExemplarContextProvider` читает файл из MinIO) |
+| v1.0 prod e2e (КП → revise → accept → 2-й КП) | **Не пройден на проде** — см. `docs/ACTION_PLAN.md` этап 8.3 |
 | Mem0 long-term memory | Placeholder в `.env.example`, в `Settings` нет |
 | Frontend / admin panel | Пустой placeholder |
 | Telegram webhook | Не прод-путь |
@@ -190,7 +207,12 @@ docker compose exec backend python -c "from app.adapters.telegram.local_replies 
 
 | Файл | Зачем |
 |------|--------|
-| `backend/app/main.py` | lifespan: watcher + telegram polling |
+| `backend/app/adapters/telegram/media.py` | Vision / Whisper / document ingest |
+| `backend/app/document_writing/writer.py` | Content Writer (полный текст) |
+| `backend/app/revision/accept.py` | Accept → knowledge / exemplar / compounding |
+| `backend/app/api/v1/execution.py` | `/run`, `/run-media`, `/accept` |
+| `backend/app/observability/compounding.py` | revision rounds metrics (Redis) |
+| `backend/scripts/ingest_agency_archive.py` | offline ingest архива на прод |
 | `backend/app/core/config.py` | все env |
 | `backend/app/adapters/telegram/flow.py` | продукт UX: chat/task/local/status |
 | `backend/app/adapters/telegram/local_replies.py` | привет / курс без LLM |
@@ -239,14 +261,16 @@ docker compose build backend && docker compose up -d backend
 
 ## 10. Рекомендуемый следующий порядок работ
 
-1. **Пополнить OpenRouter** и проверить в Telegram: обычный вопрос + research-запрос.  
-2. **Синхронизировать прод** с tip `cursor/first-slice-alive-archive-1eba` (`8b605c1+`), убрать грязное дерево, один источник правды для деплоя.  
+Источник правды по остатку до v1.0: **`docs/ACTION_PLAN.md` этап 8**.
+
+1. **Пополнить OpenRouter** и проверить в Telegram: чат + «сделай КП» + research.  
+2. **Синхронизировать прод** с актуальным git tip (не застрять на `8b605c1`), убрать грязное дерево `~/NovaNova`.  
 3. **Ротировать Telegram bot token** (уже был в логах).  
-4. Починить/обновить clarification-тест под новый UX.  
-5. Merge или довести **PR #10**.  
-6. Включить `AGENCY_ARCHIVE_WATCH_ENABLED` только после стабильных кредитов; прогнать ingest на `user_data/clients`.  
-7. Следующий продуктовый кусок по grill: **Vision** (честно, с download из Telegram) → затем **локальный Whisper**. Брать задел из **PR #3**, не изобретать параллельно.  
-8. Не ломать работающие пути «ради красоты»: простые сообщения — без fake thinking status.
+4. **Prod smoke Vision/Whisper** (`VISION_ENABLED` / `TRANSCRIPTION_ENABLED`, `/ready`).  
+5. **Prod e2e:** КП → правка → Accept → второй КП той же ниши.  
+6. Offline **ingest архива** (`backend/scripts/ingest_agency_archive.py`); watcher — только после стабильных кредитов.  
+7. Smoke после restart: approve → checkpoint resume.  
+8. Не ломать UX: простой чат — без fake «Смотрю…».
 
 ---
 
@@ -262,4 +286,7 @@ docker compose build backend && docker compose up -d backend
 
 ## 12. Короткий TL;DR для нового разработчика
 
-> Код первого куска живого бота — ветка/PR **#10**. Прод крутится в **`~/NovaNova`** на `78.17.68.233`. Без кредитов OpenRouter умный чат мёртв; привет и курс ЦБ работают локально. Watcher архива выключен. Vision/Whisper ещё нет (decline + задел в PR #3). Следующий осмысленный шаг: кредиты → чистый sync tip на прод → Vision → local Whisper. Не возвращать «Смотрю…» на каждый чих.
+> Прод: **`~/NovaNova`** на `78.17.68.233`. Без кредитов OpenRouter умный чат/КП/Vision мёртвы; привет и курс ЦБ работают локально.  
+> **В коде уже есть:** Content Writer, revision→accept→knowledge, exemplars из storage, MediaIngestor (Vision + local Whisper), API `/run-media` + `/accept`, Redis compounding. Defaults: `VISION_ENABLED=true`, `TRANSCRIPTION_ENABLED=true`.  
+> Watcher архива выключен.  
+> **Следующий шаг:** кредиты → чистый sync tip на прод → smoke Vision/Whisper → e2e КП→revise→accept (см. `docs/ACTION_PLAN.md` этап 8). Не возвращать «Смотрю…» на каждый чих.

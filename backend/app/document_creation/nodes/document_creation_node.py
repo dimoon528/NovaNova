@@ -8,6 +8,7 @@ from app.document_creation.creator import DocumentCreator
 from app.document_creation.memory_preparer import prepare_document_creation_memory_items
 from app.document_creation.models import DocumentCreationRequest
 from app.document_creation.policies.creation_policy import should_create_document
+from app.document_intelligence.deliverable import infer_deliverable_kind
 from app.presentation_design.designer import PresentationDesigner
 from app.presentation_design.memory_preparer import prepare_presentation_memory_items
 from app.skills.registry import CapabilityRegistry
@@ -59,11 +60,20 @@ class DocumentCreationNode:
                 brand_raw if isinstance(brand_raw, BrandProfile) else BrandProfile.model_validate(brand_raw)
             )
 
+        user_goal = understanding.get("goal") or state.get("user_input", "")
+        metadata = state.get("metadata") or {}
+        deliverable_kind = (
+            metadata.get("deliverable_kind")
+            or execution_context.get("deliverable_kind")
+            or infer_deliverable_kind(user_goal)
+        )
+
         request = DocumentCreationRequest(
-            user_goal=understanding.get("goal") or state.get("user_input", ""),
+            user_goal=user_goal,
             context=execution_context,
             brand_profile=brand_profile,
-            document_type=state.get("metadata", {}).get("document_type"),
+            document_type=metadata.get("document_type"),
+            deliverable_kind=deliverable_kind,
             requirements=list(understanding.get("required_capabilities") or []),
         )
 

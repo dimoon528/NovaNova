@@ -50,6 +50,27 @@ class OrchestrationNode:
             _log_node({**state, **update}, self.name, "skipped")
             return update
 
+        metadata = state.get("metadata") or {}
+        if (
+            metadata.get("resume_from_approval")
+            and state.get("execution_graph")
+            and state.get("execution_state")
+        ):
+            update = {
+                "current_step": self.name,
+                "execution_graph": state.get("execution_graph"),
+                "execution_state": state.get("execution_state"),
+                "progress": state.get("progress") or 0.0,
+                "active_nodes": state.get("active_nodes") or [],
+                "completed_nodes": state.get("completed_nodes") or [],
+                "failed_nodes": state.get("failed_nodes") or [],
+                "telegram_progress": state.get("telegram_progress"),
+                "status": "orchestrated",
+                "metadata": {**metadata, "orchestration_pass": "resumed"},
+            }
+            _log_node({**state, **update}, self.name, "resumed")
+            return update
+
         plan = TaskPlan.model_validate(plan_data)
         graph = build_execution_graph(plan)
         self._validator.validate_graph(graph)

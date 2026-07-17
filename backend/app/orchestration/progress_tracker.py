@@ -38,7 +38,7 @@ class ProgressTracker:
         for node_id in graph.execution_order:
             node = graph.nodes[node_id]
             icon, label = _STATUS_ICONS.get(node.status, ("⌛", "ожидает"))
-            title = node.description or node.capability
+            title = _human_progress_title(node.description, node.capability)
             lines.append(
                 TelegramProgressLine(
                     title=title,
@@ -56,3 +56,41 @@ class ProgressTracker:
     def format_telegram_text(self, message: TelegramProgressMessage) -> str:
         parts = [f"{line.title}\n{line.status_icon} {line.status_label}" for line in message.lines]
         return "\n\n".join(parts)
+
+
+_CAPABILITY_TITLES: dict[str, str] = {
+    "document_creation": "Готовлю структуру документа…",
+    "document_writing": "Пишу документ…",
+    "document_rendering": "Собираю файл…",
+    "document_generation": "Готовлю документ…",
+    "document_analysis": "Изучаю документ…",
+    "brand_style_analysis": "Смотрю фирменный стиль…",
+    "research": "Изучаю материалы…",
+    "data_analysis": "Разбираю данные…",
+    "content_analysis": "Разбираю материалы…",
+    "strategy_analysis": "Готовлю стратегию…",
+    "presentation_design": "Собираю презентацию…",
+    "quality_review": "Проверяю…",
+    "revision": "Вношу правки…",
+}
+
+
+def human_progress_title(description: str | None, capability: str | None) -> str:
+    """Prefer known capability phrases; never leak capability ids into UX."""
+    if capability and capability in _CAPABILITY_TITLES:
+        return _CAPABILITY_TITLES[capability]
+    if description and description.strip() and not _looks_like_capability_id(description):
+        text = description.strip()
+        if not text.endswith(("…", "...", ".", "!", "?")):
+            text = f"{text}…"
+        return text.replace("...", "…")
+    return "Работаю над шагом…"
+
+
+def _looks_like_capability_id(text: str) -> bool:
+    cleaned = text.strip()
+    return "_" in cleaned or cleaned.lower() in _CAPABILITY_TITLES
+
+
+def _human_progress_title(description: str | None, capability: str | None) -> str:
+    return human_progress_title(description, capability)

@@ -24,12 +24,35 @@ from app.repositories.client_repository import ClientRepository
 from app.repositories.project_repository import ProjectRepository
 from app.research.manager import ResearchManager
 from app.research.providers.research_context_provider import ResearchContextProvider
+from app.storage.storage_interface import StorageInterface
 from app.workspace.context import WorkspaceContextProvider
 from app.workspace.service import WorkspaceService
 
 logger = logging.getLogger(__name__)
 
 CONTEXT_BUILDER_NODE = "context_builder"
+
+# Inbound Telegram / API fields that providers do not rebuild — must survive context_builder.
+_INBOUND_ATTACHMENT_KEYS = (
+    "attached_documents",
+    "attached_images",
+    "attached_transcripts",
+    "media_notes",
+    "deliverable_kind",
+    "attachment_rewrite",
+    "extracted_content",
+    "file_bytes",
+    "filename",
+    "artifact_id",
+    "document_title",
+    "client_name",
+    "client_id",
+    "project_id",
+    "business_client_id",
+    "brand_profile",
+    "source_brand_profile",
+    "deliverable_kinds",
+)
 
 
 class ContextBuilder:
@@ -81,6 +104,7 @@ class ContextBuilder:
             learning_context=merged.get("learning_context")
             or merged.get("learning_rules")
             or [],
+            exemplar_context=merged.get("exemplar_context") or [],
             workspace_context=merged.get("workspace_context"),
             preferences=preferences or merged.get("preferences", {}),
             metadata=metadata or {},
@@ -121,6 +145,17 @@ class ContextBuilderNode:
         hints = state.get("context") or {}
         metadata = state.get("metadata") or {}
 
+        if metadata.get("resume_from_approval") and state.get("execution_context"):
+            update = {
+                "current_step": self.name,
+                "execution_context": state.get("execution_context"),
+                "context": state.get("context") or hints,
+                "status": "context_ready",
+                "metadata": {**metadata, "context_pass": "resumed"},
+            }
+            _log_node({**state, **update}, self.name, "resumed")
+            return update
+
         execution_context = await self._builder.build(
             user_input=state.get("user_input", ""),
             client_id=hints.get("client_id"),
@@ -132,14 +167,67 @@ class ContextBuilderNode:
             trace_id=state.get("trace_id", "-"),
         )
 
+        dumped = execution_context.model_dump()
+        prioritized = execution_context.to_prioritized_dict()
+        inbound = _extract_inbound_attachments(hints)
+        if inbound:
+            extensions = dict(dumped.get("extensions") or {})
+            extensions.update(inbound)
+            if "extracted_content" not in extensions:
+                synthesized = _extracted_content_from_attachments(inbound)
+                if synthesized is not None:
+                    extensions["extracted_content"] = synthesized
+                    inbound["extracted_content"] = synthesized
+            dumped["extensions"] = extensions
+            prioritized["extensions"] = extensions
+            # Top-level keys so Executive / document prompts see attachments.
+            for key, value in inbound.items():
+                prioritized[key] = value
+                dumped[key] = value
+
         update = {
             "current_step": self.name,
-            "execution_context": execution_context.model_dump(),
-            "context": execution_context.to_prioritized_dict(),
+            "execution_context": dumped,
+            "context": prioritized,
             "status": "context_ready",
         }
         _log_node({**state, **update}, self.name, "completed")
         return update
+
+
+def _extract_inbound_attachments(hints: dict[str, Any]) -> dict[str, Any]:
+    inbound: dict[str, Any] = {}
+    for key in _INBOUND_ATTACHMENT_KEYS:
+        if hints.get(key) is not None:
+            inbound[key] = hints[key]
+    # Nested under extensions from a previous pass
+    nested = hints.get("extensions") if isinstance(hints.get("extensions"), dict) else {}
+    for key in _INBOUND_ATTACHMENT_KEYS:
+        if key not in inbound and nested.get(key) is not None:
+            inbound[key] = nested[key]
+    return inbound
+
+
+def _extracted_content_from_attachments(inbound: dict[str, Any]) -> dict[str, Any] | None:
+    docs = inbound.get("attached_documents") or []
+    if not docs:
+        return None
+    parts: list[str] = []
+    title = "attachment"
+    for doc in docs:
+        if not isinstance(doc, dict):
+            continue
+        title = str(doc.get("title") or title)
+        text = (doc.get("text") or "").strip()
+        if text:
+            parts.append(text)
+    if not parts:
+        return None
+    return {
+        "text": "\n\n".join(parts),
+        "metadata": {"source": "attached_documents", "title": title},
+        "pages": docs[0].get("pages") if isinstance(docs[0], dict) else None,
+    }
 
 
 def create_context_builder(
@@ -147,6 +235,7 @@ def create_context_builder(
     client_repository: ClientRepository | None = None,
     project_repository: ProjectRepository | None = None,
     artifact_repository: ArtifactRepository | None = None,
+    storage: StorageInterface | None = None,
     history_provider: HistoryProvider | None = None,
     memory_manager: MemoryManager | None = None,
     knowledge_manager: KnowledgeManager | None = None,
@@ -172,6 +261,29 @@ def create_context_builder(
         providers.append(KnowledgeContextProvider(knowledge_manager))
     if research_manager is not None:
         providers.append(ResearchContextProvider(research_manager))
+
+    # Exemplars after knowledge/artifacts so ranking can use both managers
+    if knowledge_manager is not None or artifact_repository is not None:
+        from app.context.providers.exemplar_provider import ExemplarContextProvider
+
+        providers.append(
+            ExemplarContextProvider(
+                knowledge_manager=knowledge_manager,
+                artifact_repository=artifact_repository,
+                storage=storage,
+            )
+        )
+
+    from app.context.providers.agency_brand_provider import AgencyBrandContextProvider
+    from app.core.config import get_settings
+
+    agent_name = getattr(get_settings(), "agent_name", None) or "NOVA"
+    providers.append(
+        AgencyBrandContextProvider(
+            agent_name=agent_name,
+            knowledge_manager=knowledge_manager,
+        )
+    )
 
     intelligence_manager = client_intelligence_manager
     if intelligence_manager is None and any(
@@ -245,6 +357,8 @@ def _provider_contributed(name: str, merged: dict[str, Any]) -> bool:
         "research": "research_context",
         "client_intelligence": "client_intelligence_context",
         "learning": "learning_context",
+        "exemplar": "exemplar_context",
+        "agency_brand": "extensions",
         "workspace": "workspace_context",
     }
     field = mapping.get(name)

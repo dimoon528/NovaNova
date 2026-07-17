@@ -34,8 +34,8 @@ def _parse_ast_node(data: dict[str, Any]) -> ASTNode:
     node_type_raw = data.get("node_type")
     try:
         node_type = ASTNodeType(str(node_type_raw))
-    except ValueError as exc:
-        raise ResponseParseError(f"Unsupported AST node type: {node_type_raw}") from exc
+    except ValueError:
+        node_type = ASTNodeType.PARAGRAPH
 
     children = [_parse_ast_node(child) for child in data.get("children") or [] if isinstance(child, dict)]
     return ASTNode(

@@ -18,16 +18,19 @@ class TelegramProgressMessenger:
         self._sender = sender
         self._min_interval = min_interval_seconds
         self._last_sent_at: dict[int, float] = {}
+        self._last_text: dict[int, str] = {}
 
     async def start(self, chat_id: int, *, reply_to_message_id: int | None = None) -> int | None:
+        header = format_progress_header()
         result = await self._sender.send_message(
             chat_id,
-            format_progress_header(),
+            header,
             reply_to_message_id=reply_to_message_id,
         )
         message_id = _extract_message_id(result)
         if message_id is not None:
             self._last_sent_at[message_id] = 0.0
+            self._last_text[message_id] = header
         return message_id
 
     async def maybe_update(
@@ -49,8 +52,14 @@ class TelegramProgressMessenger:
             return message_id
 
         text = format_telegram_progress(progress)
+        if self._last_text.get(message_id) == text:
+            if final:
+                self._last_sent_at[message_id] = now
+            return message_id
+
         result = await self._sender.edit_message_text(chat_id, message_id, text)
         self._last_sent_at[message_id] = now
+        self._last_text[message_id] = text
         return _extract_message_id(result) or message_id
 
     async def finalize(

@@ -206,7 +206,11 @@ async def test_broken_memory_provider_allows_task_execution(
             raise RuntimeError("qdrant unavailable")
 
     runtime = StreamableFakeRuntime(
-        final_state={"execution_id": "exec-no-mem", "status": "completed"}
+        final_state={
+            "execution_id": "exec-no-mem",
+            "status": "completed",
+            "render_result": {"artifact_id": "exec-no-mem-artifact", "filename": "deck.pptx"},
+        }
     )
     executive = FakeExecutiveAgent(action="EXECUTE")
     flow = TelegramProductFlow(

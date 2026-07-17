@@ -17,6 +17,12 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
       MINIO_SECURE: "false"
+      VISION_ENABLED: ${VISION_ENABLED:-true}
+      VISION_MODEL: ${VISION_MODEL:-openai/gpt-4o-mini}
+      TRANSCRIPTION_ENABLED: ${TRANSCRIPTION_ENABLED:-true}
+      TRANSCRIPTION_BASE_URL: ${TRANSCRIPTION_BASE_URL:-http://whisper:8000/v1}
+      TRANSCRIPTION_API_KEY: ${TRANSCRIPTION_API_KEY:-local}
+      TRANSCRIPTION_MODEL: ${TRANSCRIPTION_MODEL:-Systran/faster-whisper-small}
     depends_on:
       postgres:
         condition: service_healthy
@@ -25,6 +31,8 @@ services:
       qdrant:
         condition: service_started
       minio:
+        condition: service_started
+      whisper:
         condition: service_started
     networks:
       - ai-employee-network
@@ -102,6 +110,31 @@ services:
     networks:
       - ai-employee-network
 
+  # Local OpenAI-compatible Whisper (Stage 7). Not cloud STT.
+  whisper:
+    image: fedirz/faster-whisper-server:latest-cpu
+    container_name: ai-employee-whisper
+    restart: unless-stopped
+    environment:
+      WHISPER__MODEL: ${TRANSCRIPTION_MODEL:-Systran/faster-whisper-small}
+      WHISPER__INFERENCE_DEVICE: cpu
+    ports:
+      - "${WHISPER_PORT:-8001}:8000"
+    volumes:
+      - whisper_cache:/root/.cache
+    networks:
+      - ai-employee-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\"",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
 networks:
   ai-employee-network:
     driver: bridge
@@ -111,3 +144,4 @@ volumes:
   redis_data:
   qdrant_data:
   minio_data:
+  whisper_cache:

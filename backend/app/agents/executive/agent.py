@@ -1,7 +1,12 @@
 import logging
 
 from app.agent_runtime.state.models import AgentState
-from app.agents.executive.models import ExecutiveAgentResult
+from app.agents.decision.models import AgentDecision
+from app.agents.executive.guardrails import (
+    apply_manager_guardrails,
+    ensure_research_first_capabilities,
+)
+from app.agents.executive.models import AgentUnderstanding, ExecutiveAgentResult
 from app.agents.executive.prompt import EXECUTIVE_SYSTEM_PROMPT, build_user_message
 from app.agents.parsers.response_parser import ResponseParseError, parse_executive_response
 from app.llm.gateway import LLMGateway
@@ -54,6 +59,15 @@ class ExecutiveAgent:
             try:
                 response = await self._gateway.complete(messages, temperature=0.3)
                 result = parse_executive_response(response.content)
+                understanding, decision = apply_manager_guardrails(
+                    result.understanding.model_dump(),
+                    result.decision.model_dump(),
+                )
+                understanding = ensure_research_first_capabilities(understanding, decision)
+                result = ExecutiveAgentResult(
+                    understanding=AgentUnderstanding.model_validate(understanding),
+                    decision=AgentDecision.model_validate(decision),
+                )
                 logger.info(
                     "executive agent analyzed | trace_id=%s goal=%s action=%s attempt=%d",
                     trace_id,

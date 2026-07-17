@@ -5,6 +5,7 @@ def should_create_document(decision_action: str | None) -> bool:
     return decision_action in {
         DecisionType.CREATE_PLAN.value,
         DecisionType.EXECUTE.value,
+        DecisionType.RESEARCH_FIRST.value,
     }
 
 
@@ -21,4 +22,5 @@ def should_render_document(
     return decision_action in {
         DecisionType.CREATE_PLAN.value,
         DecisionType.EXECUTE.value,
+        DecisionType.RESEARCH_FIRST.value,
     }

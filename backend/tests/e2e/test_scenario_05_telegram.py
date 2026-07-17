@@ -52,17 +52,28 @@ async def test_telegram_full_flow_with_progress_approval_and_delivery(settings, 
     class TelegramE2ERuntime:
         def __init__(self) -> None:
             self.calls = 0
+            self._checkpoints: dict = {}
+
+        def save_checkpoint(self, execution_id: str, state) -> None:
+            self._checkpoints[execution_id] = dict(state)
+
+        def load_checkpoint(self, execution_id: str):
+            return self._checkpoints.get(execution_id)
 
         async def stream(self, user_input, *, trace_id=None, context=None, metadata=None):
             self.calls += 1
-            state = waiting_state if self.calls == 1 else completed_state
-            yield {"executor": state}
+            yield {"executor": waiting_state}
 
+        async def stream_resume(self, execution_id, *, metadata_updates=None):
+            self.calls += 1
+            yield {"executor": completed_state}
+
+    e2e_runtime = TelegramE2ERuntime()
     sender = InMemoryTelegramSender()
     workspace = WorkspaceService(WorkspaceManager(InMemoryWorkspaceRepository()))
     store = TelegramConversationStore()
     flow = TelegramProductFlow(
-        runtime=TelegramE2ERuntime(),  # type: ignore[arg-type]
+        runtime=e2e_runtime,  # type: ignore[arg-type]
         session_manager=TelegramSessionManager(workspace_service=workspace),
         sender=sender,
         conversation_store=store,
@@ -72,7 +83,7 @@ async def test_telegram_full_flow_with_progress_approval_and_delivery(settings, 
         orchestrator=Orchestrator(store=ExecutionStore()),
     )
     adapter = TelegramAdapter(
-        runtime=TelegramE2ERuntime(),  # type: ignore[arg-type]
+        runtime=e2e_runtime,  # type: ignore[arg-type]
         session_manager=TelegramSessionManager(workspace_service=workspace),
         sender=sender,
         product_flow=flow,
@@ -82,8 +93,9 @@ async def test_telegram_full_flow_with_progress_approval_and_delivery(settings, 
     first = await adapter.handle_update(SAMPLE_UPDATE)
     assert first is not None
     assert first["status"] == "waiting_approval"
-    assert "Начать выполнение" in sender.sent[-1]["text"]
-    assert sender.sent[0]["text"] == "🧠 NOVA анализирует задачу"
+    assert "Начать работу" not in sender.sent[-1]["text"]
+    assert "Выполнить?" in sender.sent[-1]["text"]
+    assert sender.sent[0]["text"] == "Работаю над задачей…"
     assert sender.edited
 
     approved = await adapter.handle_update(SAMPLE_CALLBACK_APPROVE)

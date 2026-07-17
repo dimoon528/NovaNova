@@ -33,16 +33,22 @@ class StyleApplier:
     def get_body_size(self, brand_profile: BrandProfile | None) -> float:
         if brand_profile is None:
             return self.DEFAULT_BODY_SIZE
-        sizes = brand_profile.typography.get("font_sizes") or []
-        return float(sizes[0]) if sizes else self.DEFAULT_BODY_SIZE
+        explicit = brand_profile.typography.get("body_size")
+        if explicit is not None:
+            return float(explicit)
+        sizes = [float(s) for s in (brand_profile.typography.get("font_sizes") or [])]
+        return min(sizes) if sizes else self.DEFAULT_BODY_SIZE
 
     def get_heading_size(self, brand_profile: BrandProfile | None) -> float:
         if brand_profile is None:
             return self.DEFAULT_HEADING_SIZE
-        sizes = brand_profile.typography.get("font_sizes") or []
-        if len(sizes) > 1:
-            return float(sizes[1])
-        return float(sizes[0]) if sizes else self.DEFAULT_HEADING_SIZE
+        explicit = brand_profile.typography.get("heading_size")
+        if explicit is not None:
+            return float(explicit)
+        sizes = [float(s) for s in (brand_profile.typography.get("font_sizes") or [])]
+        if not sizes:
+            return self.DEFAULT_HEADING_SIZE
+        return max(sizes)
 
     def get_primary_color(self, brand_profile: BrandProfile | None) -> str:
         if brand_profile is None:

@@ -41,6 +41,9 @@ def parse_task_plan(raw: str) -> TaskPlan:
                     description=step_data.get("description", ""),
                     capability=step_data.get("capability", ""),
                     dependencies=dependencies,
+                    parameters=dict(step_data.get("parameters") or {})
+                    if isinstance(step_data.get("parameters"), dict)
+                    else {},
                 )
             )
     except (ValidationError, IndexError, TypeError) as exc:

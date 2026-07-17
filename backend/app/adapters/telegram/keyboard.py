@@ -5,7 +5,7 @@ def approval_keyboard() -> dict[str, Any]:
     return {
         "inline_keyboard": [
             [
-                {"text": "✅ Начать", "callback_data": "tg:approve"},
+                {"text": "✅ Выполнить", "callback_data": "tg:approve"},
                 {"text": "❌ Отмена", "callback_data": "tg:cancel"},
             ]
         ]
@@ -15,7 +15,10 @@ def approval_keyboard() -> dict[str, Any]:
 def revision_keyboard() -> dict[str, Any]:
     return {
         "inline_keyboard": [
-            [{"text": "🔄 Переделать", "callback_data": "tg:revise"}],
+            [
+                {"text": "✅ Принять", "callback_data": "tg:accept"},
+                {"text": "🔄 Переделать", "callback_data": "tg:revise"},
+            ]
         ]
     }
 

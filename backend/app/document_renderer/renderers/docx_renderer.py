@@ -79,11 +79,25 @@ class DocxRenderer(DocumentRenderer):
 
         if node.node_type == ASTNodeType.TABLE:
             rows = node.attributes.get("rows") or []
+            if not rows:
+                rows = _table_rows_from_children(node)
             if rows:
-                table = document.add_table(rows=len(rows), cols=len(rows[0]))
+                table = document.add_table(rows=len(rows), cols=max(len(r) for r in rows))
                 for row_index, row_values in enumerate(rows):
                     for col_index, value in enumerate(row_values):
                         table.rows[row_index].cells[col_index].text = str(value)
+            return
+
+        if node.node_type in {ASTNodeType.TABLE_ROW, ASTNodeType.TABLE_CELL}:
+            # Orphan rows/cells outside a table — render as paragraphs.
+            if node.content:
+                paragraph = document.add_paragraph(node.content)
+                if paragraph.runs:
+                    self._style_applier.apply_docx_run_style(
+                        paragraph.runs[0], brand_profile=request.brand_profile
+                    )
+            for child in node.children:
+                self._render_node(document, child, request)
             return
 
         if node.node_type == ASTNodeType.IMAGE:
@@ -94,3 +108,24 @@ class DocxRenderer(DocumentRenderer):
 
         for child in node.children:
             self._render_node(document, child, request)
+
+
+def _table_rows_from_children(node: ASTNode) -> list[list[str]]:
+    """Build rows matrix from table_row / table_cell children."""
+    matrix: list[list[str]] = []
+    for child in node.children:
+        if child.node_type == ASTNodeType.TABLE_ROW:
+            cells = [c for c in child.children if c.node_type == ASTNodeType.TABLE_CELL]
+            if cells:
+                matrix.append([(c.content or "").strip() for c in cells])
+            elif child.content:
+                matrix.append([child.content.strip()])
+        elif child.node_type == ASTNodeType.TABLE_CELL:
+            matrix.append([(child.content or "").strip()])
+        elif child.content:
+            matrix.append([child.content.strip()])
+    # normalize column counts
+    if not matrix:
+        return []
+    width = max(len(row) for row in matrix)
+    return [row + [""] * (width - len(row)) for row in matrix]

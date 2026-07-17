@@ -34,6 +34,18 @@ class PlannerNode:
             _log_node({**state, **update}, self.name, "skipped")
             return update
 
+        metadata = state.get("metadata") or {}
+        existing_plan = state.get("task_plan")
+        if metadata.get("resume_from_approval") and existing_plan:
+            update = {
+                "current_step": self.name,
+                "task_plan": existing_plan,
+                "status": "planned",
+                "metadata": {**metadata, "planner_pass": "resumed"},
+            }
+            _log_node({**state, **update}, self.name, "resumed")
+            return update
+
         understanding = AgentUnderstanding.model_validate(state.get("understanding") or {})
         execution_context = ExecutionContext.model_validate(
             state.get("execution_context") or {"user_input": state.get("user_input", "")}

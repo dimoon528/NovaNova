@@ -11,16 +11,15 @@ def should_retry_step(step: PlanStep, attempt: int) -> bool:
 
 
 def requires_approval(decision_action: str | None) -> bool:
-    return decision_action in {
-        DecisionType.CREATE_PLAN.value,
-        DecisionType.EXECUTE.value,
-    }
+    """Only multi-step / high-stakes plans need explicit user confirm (CREATE_PLAN)."""
+    return decision_action == DecisionType.CREATE_PLAN.value
 
 
 def should_plan(decision_action: str | None) -> bool:
     return decision_action in {
         DecisionType.CREATE_PLAN.value,
         DecisionType.EXECUTE.value,
+        DecisionType.RESEARCH_FIRST.value,
     }
 
 

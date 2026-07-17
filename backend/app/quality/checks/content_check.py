@@ -42,4 +42,23 @@ class ContentCheck:
                     location="artifact",
                 )
             )
+
+        wants_document = _goal_looks_like_document(user_goal)
+        if wants_document and context.get("document_ast") and not context.get("render_result"):
+            if execution_completed:
+                issues.append(
+                    QualityIssue(
+                        category="completeness",
+                        description="Document task completed without a rendered file",
+                        severity=IssueSeverity.MAJOR,
+                        location="render_result",
+                    )
+                )
+
         return issues
+
+
+def _goal_looks_like_document(user_goal: str) -> bool:
+    lowered = user_goal.lower()
+    markers = ("кп", "коммерческ", "документ", "отчет", "отчёт", "презентац", "proposal", "docx", "brief")
+    return any(marker in lowered for marker in markers)

@@ -43,6 +43,8 @@ class AgentState(TypedDict, total=False):
     quality_check: dict[str, Any] | None
 
     render_result: dict[str, Any] | None
+    render_results: list[dict[str, Any]] | None
+    artifact_ids: list[str] | None
     result: dict[str, Any] | None
     status: str
 

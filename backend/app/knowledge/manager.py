@@ -60,6 +60,11 @@ class KnowledgeManager:
                 "content": item.content,
                 "confidence": item.confidence,
                 "source_artifact_id": str(item.source_artifact_id) if item.source_artifact_id else None,
+                "metadata": item.metadata,
+                "kind": (item.metadata or {}).get("kind") or item.category,
+                "document_type": (item.metadata or {}).get("document_type"),
+                "niche": (item.metadata or {}).get("niche"),
+                "structure_hint": (item.metadata or {}).get("structure_hint"),
             }
             for item in items
         ]

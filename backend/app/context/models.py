@@ -31,6 +31,7 @@ class ExecutionContext(BaseModel):
     research_context: dict[str, Any] | None = None
     client_intelligence_context: dict[str, Any] | None = None
     learning_context: list[dict[str, Any]] = Field(default_factory=list)
+    exemplar_context: list[dict[str, Any]] = Field(default_factory=list)
     workspace_context: dict[str, Any] | None = None
     preferences: dict[str, Any] = Field(default_factory=dict)
     metadata: dict[str, Any] = Field(default_factory=dict)

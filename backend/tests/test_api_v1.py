@@ -8,10 +8,16 @@ from httpx import ASGITransport, AsyncClient
 from app.api.deps import (
     get_agent_runtime,
     get_artifact_service,
+    get_memory_manager,
     get_task_queue_manager,
     get_workspace_service,
 )
 from app.main import create_app
+from app.memory.manager import MemoryManager, create_memory_manager
+from app.memory.long_term.postgres_memory import InMemoryLongTermMemory
+from app.memory.semantic.qdrant_memory import InMemorySemanticMemory
+from app.memory.short_term.redis_memory import InMemoryShortTermMemory
+from app.core.config import get_settings
 from app.models.enums import ArtifactStatus
 from app.schemas.artifact import ArtifactCreate, ArtifactRead
 from app.task_queue.manager import TaskQueueManager
@@ -115,16 +121,29 @@ def queue_manager() -> TaskQueueManager:
 
 
 @pytest.fixture
+def memory_manager() -> MemoryManager:
+    settings = get_settings()
+    return create_memory_manager(
+        short_term=InMemoryShortTermMemory(ttl=settings.redis_memory_ttl),
+        long_term=InMemoryLongTermMemory(),
+        semantic=InMemorySemanticMemory(),
+        settings=settings,
+    )
+
+
+@pytest.fixture
 async def api_client(
     artifact_service: FakeArtifactService,
     workspace_service: WorkspaceService,
     queue_manager: TaskQueueManager,
+    memory_manager: MemoryManager,
 ):
     app = create_app()
     app.dependency_overrides[get_artifact_service] = lambda: artifact_service
     app.dependency_overrides[get_workspace_service] = lambda: workspace_service
     app.dependency_overrides[get_task_queue_manager] = lambda: queue_manager
     app.dependency_overrides[get_agent_runtime] = lambda: FakeAgentRuntime()
+    app.dependency_overrides[get_memory_manager] = lambda: memory_manager
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:

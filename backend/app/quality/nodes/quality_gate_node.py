@@ -3,7 +3,9 @@ from typing import Any
 from uuid import UUID
 
 from app.agent_runtime.state.models import AgentState
+from app.document_intelligence.ast.excerpt import document_excerpt
 from app.quality.gate import QualityGate
+from app.document_intelligence.deliverable import infer_deliverable_kind
 from app.quality.memory_preparer import prepare_quality_memory_items
 from app.quality.models import ReviewStatus
 
@@ -21,16 +23,51 @@ class QualityGateNode:
     async def __call__(self, state: AgentState) -> dict[str, Any]:
         _log_node(state, self.name, "started")
 
+        if state.get("status") == "waiting_approval":
+            update = {
+                "current_step": self.name,
+                "status": "waiting_approval",
+            }
+            _log_node({**state, **update}, self.name, "skipped_waiting_approval")
+            return update
+
         execution_context = state.get("execution_context") or {}
         understanding = state.get("understanding") or {}
-        brand_profile = execution_context.get("brand_profile") or state.get("context", {}).get("brand_profile")
+        brand_profile = (
+            execution_context.get("brand_profile")
+            or state.get("context", {}).get("brand_profile")
+            or (execution_context.get("extensions") or {}).get("agency_brand_profile")
+            or (state.get("context", {}).get("extensions") or {}).get("agency_brand_profile")
+        )
 
+        document_ast = state.get("document_ast")
+        metadata = state.get("metadata") or {}
+        deliverable_kind = (
+            metadata.get("deliverable_kind")
+            or execution_context.get("deliverable_kind")
+            or infer_deliverable_kind(understanding.get("goal") or state.get("user_input", ""))
+        )
+        attachment_rewrite = bool(
+            metadata.get("attachment_rewrite")
+            or execution_context.get("attachment_rewrite")
+            or (state.get("context") or {}).get("attachment_rewrite")
+        )
+        multi_deliverable = len(
+            metadata.get("deliverable_kinds")
+            or execution_context.get("deliverable_kinds")
+            or (state.get("context") or {}).get("deliverable_kinds")
+            or []
+        ) > 1
         review_context = {
             "user_goal": understanding.get("goal") or state.get("user_input", ""),
             "understanding": understanding,
             "decision": state.get("decision") or {},
             "execution_context": execution_context,
-            "document_ast": state.get("document_ast"),
+            "deliverable_kind": deliverable_kind,
+            "attachment_rewrite": attachment_rewrite,
+            "client_name": execution_context.get("client_name") or metadata.get("client_name"),
+            "document_ast": document_ast,
+            "document_excerpt": document_excerpt(document_ast if isinstance(document_ast, dict) else None),
             "brand_profile": brand_profile,
             "render_result": state.get("render_result"),
             "document_creation_result": state.get("document_creation_result"),
@@ -56,6 +93,31 @@ class QualityGateNode:
         review_result = _merge_analytics_quality(review_result, review_context)
         review_result = _merge_research_quality(review_result, review_context)
 
+        has_deliverable = bool(
+            state.get("render_result")
+            or state.get("document_ast")
+            or (state.get("document_creation_result") or {}).get("document_ast")
+        )
+        # Do not auto-revise attachment rewrites into a different genre (e.g. report → КП).
+        # Multi-deliverable runs already produced N files — revising "the" document would merge them.
+        if (
+            (attachment_rewrite or multi_deliverable)
+            and has_deliverable
+            and review_result.status == ReviewStatus.REVISE
+            and not (state.get("metadata") or {}).get("user_feedback")
+        ):
+            reason = (
+                "attachment rewrite: keep source structure, skip auto-revision"
+                if attachment_rewrite
+                else "multi-deliverable: keep separate files, skip auto-revision"
+            )
+            review_result = review_result.model_copy(
+                update={
+                    "status": ReviewStatus.PASS,
+                    "summary": f"{review_result.summary} ({reason})".strip(),
+                }
+            )
+            revision_request = None
 
         client_id = _to_uuid(execution_context.get("client_id") or state.get("context", {}).get("client_id"))
         project_id = _to_uuid(execution_context.get("project_id") or state.get("context", {}).get("project_id"))
@@ -82,13 +144,25 @@ class QualityGateNode:
             review_result.status == ReviewStatus.REVISE and not can_auto_revise(revision_count)
         )
 
+        if waiting_user:
+            final_status = "waiting_user_revision"
+        elif not has_deliverable and review_result.status in {
+            ReviewStatus.ESCALATE,
+            ReviewStatus.REVISE,
+        }:
+            final_status = "execution_failed"
+        elif not has_deliverable and state.get("status") == "execution_failed":
+            final_status = "execution_failed"
+        else:
+            final_status = "completed"
+
         update = {
             "current_step": self.name,
             "review_result": review_result.model_dump(mode="json"),
             "revision_request": revision_request.model_dump(mode="json") if revision_request else None,
             "quality_check": quality_check,
             "revision_count": revision_count,
-            "status": "waiting_user_revision" if waiting_user else "completed",
+            "status": final_status,
             "result": {
                 "execution_context": state.get("execution_context"),
                 "understanding": state.get("understanding"),

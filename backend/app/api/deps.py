@@ -29,7 +29,7 @@ from app.llm.gateway import create_llm_gateway
 from app.llm.gateway import LLMGateway
 from app.storage.minio_storage import MinioStorage
 from app.storage.storage_interface import StorageInterface
-from app.agent_runtime.checkpoint.manager import CheckpointManager, InMemoryCheckpointManager
+from app.agent_runtime.checkpoint.manager import CheckpointManager, create_checkpoint_manager
 from app.agent_runtime.runtime import AgentRuntime, create_agent_runtime
 from app.context.builder import ContextBuilder, create_context_builder
 from app.database.qdrant import get_qdrant_client
@@ -125,12 +125,39 @@ def get_llm_gateway() -> LLMGateway:
 
 @lru_cache
 def get_checkpoint_manager() -> CheckpointManager:
-    return InMemoryCheckpointManager()
+    from app.agent_runtime.checkpoint.manager import create_checkpoint_manager
+
+    settings = get_settings()
+    return create_checkpoint_manager(
+        redis_url=settings.redis_url,
+        ttl_seconds=getattr(settings, "checkpoint_ttl_seconds", 60 * 60 * 24 * 7),
+    )
 
 
 @lru_cache
 def get_capability_registry() -> CapabilityRegistry:
+    """Registry without DB — tests and lightweight callers only."""
     return create_capability_registry(get_settings())
+
+
+def get_request_capability_registry(
+    artifact_service: ArtifactService = Depends(get_artifact_service),
+) -> CapabilityRegistry:
+    return create_capability_registry(get_settings(), artifact_service=artifact_service)
+
+
+def get_business_client_resolver(
+    client_repository: ClientRepository = Depends(get_client_repository),
+    project_repository: ProjectRepository = Depends(get_project_repository),
+    llm_gateway: LLMGateway = Depends(get_llm_gateway),
+) -> "BusinessClientResolver":
+    from app.clients.resolver import BusinessClientResolver
+
+    return BusinessClientResolver(
+        client_repository,
+        project_repository=project_repository,
+        llm_gateway=llm_gateway,
+    )
 
 
 def get_memory_manager(
@@ -258,6 +285,7 @@ def get_context_builder(
     client_repository: ClientRepository = Depends(get_client_repository),
     project_repository: ProjectRepository = Depends(get_project_repository),
     artifact_repository: ArtifactRepository = Depends(get_artifact_repository),
+    storage: StorageInterface = Depends(get_storage),
     memory_manager: MemoryManager = Depends(get_memory_manager),
     knowledge_manager: KnowledgeManager = Depends(get_knowledge_manager),
     learning_manager: LearningManager = Depends(get_learning_manager),
@@ -269,6 +297,7 @@ def get_context_builder(
         client_repository=client_repository,
         project_repository=project_repository,
         artifact_repository=artifact_repository,
+        storage=storage,
         memory_manager=memory_manager,
         knowledge_manager=knowledge_manager,
         learning_manager=learning_manager,
@@ -282,7 +311,8 @@ def get_agent_runtime(
     context_builder=Depends(get_context_builder),
     checkpoint_manager: CheckpointManager = Depends(get_checkpoint_manager),
     llm_gateway: LLMGateway = Depends(get_llm_gateway),
-    capability_registry: CapabilityRegistry = Depends(get_capability_registry),
+    artifact_service: ArtifactService = Depends(get_artifact_service),
+    capability_registry: CapabilityRegistry = Depends(get_request_capability_registry),
     learning_manager: LearningManager = Depends(get_learning_manager),
 ) -> AgentRuntime:
     return create_agent_runtime(
@@ -291,6 +321,7 @@ def get_agent_runtime(
         context_builder=context_builder,
         capability_registry=capability_registry,
         learning_manager=learning_manager,
+        artifact_service=artifact_service,
     )
 
 
@@ -300,7 +331,7 @@ def get_telegram_adapter(
     artifact_service: ArtifactService = Depends(get_artifact_service),
     storage: StorageInterface = Depends(get_storage),
     orchestrator=Depends(get_orchestrator),
-    capability_registry: CapabilityRegistry = Depends(get_capability_registry),
+    capability_registry: CapabilityRegistry = Depends(get_request_capability_registry),
 ) -> TelegramAdapter:
     from app.adapters.telegram.bot import TelegramAdapter
     from app.adapters.telegram.factory import create_telegram_adapter

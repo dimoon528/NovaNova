@@ -44,12 +44,26 @@ def _build_typography(raw_style: dict[str, Any]) -> dict[str, Any]:
         "fonts": fonts,
         "font_sizes": font_sizes,
     }
-    if fonts:
-        typography["body_font"] = fonts[0]
-    if len(fonts) > 1:
-        typography["heading_font"] = fonts[1]
-    elif fonts:
-        typography["heading_font"] = fonts[0]
+    body_font = raw_style.get("body_font") or (fonts[0] if fonts else None)
+    heading_font = raw_style.get("heading_font") or (
+        fonts[1] if len(fonts) > 1 else body_font
+    )
+    if body_font:
+        typography["body_font"] = body_font
+    if heading_font:
+        typography["heading_font"] = heading_font
+
+    body_size = raw_style.get("body_size")
+    heading_size = raw_style.get("heading_size")
+    if body_size is None and font_sizes:
+        body_size = min(float(s) for s in font_sizes)
+    if heading_size is None and font_sizes:
+        heading_size = max(float(s) for s in font_sizes)
+    if body_size is not None:
+        typography["body_size"] = float(body_size)
+    if heading_size is not None:
+        typography["heading_size"] = float(heading_size)
+
     if heading_styles:
         typography["heading_styles"] = heading_styles
     return typography
@@ -72,7 +86,7 @@ def _build_colors(raw_style: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build_layout_rules(raw_style: dict[str, Any]) -> dict[str, Any]:
-    layout: dict[str, Any] = {"header": "top"}
+    layout: dict[str, Any] = {}
 
     page_margins = raw_style.get("page_margins")
     if page_margins:
@@ -91,7 +105,14 @@ def _build_layout_rules(raw_style: dict[str, Any]) -> dict[str, Any]:
     if element_positions:
         layout["element_positions_sample"] = element_positions[:5]
 
-    if raw_style.get("format") == "pptx":
+    if "has_header" in raw_style:
+        layout["header"] = "top" if raw_style.get("has_header") else None
+    else:
+        layout["header"] = "top"
+
+    if "has_footer" in raw_style:
+        layout["footer"] = bool(raw_style.get("has_footer"))
+    elif raw_style.get("format") == "pptx":
         layout["footer"] = False
     else:
         layout["footer"] = True

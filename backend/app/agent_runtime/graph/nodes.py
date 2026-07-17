@@ -40,6 +40,8 @@ class InputNode(BaseNode):
 
         update = {
             "current_step": self.name,
+            "execution_id": state.get("execution_id"),
+            "trace_id": state.get("trace_id"),
             "messages": messages,
             "status": "processing",
         }

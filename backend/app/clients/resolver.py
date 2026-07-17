@@ -70,7 +70,7 @@ class BusinessClientResolver:
         project_id: UUID | None = None
         project_created = False
         if self._projects is not None:
-            project_id, project_created = await self._ensure_project(client)
+            project_id, project_created = await self._ensure_project(client, user_input=user_input)
 
         if created:
             logger.info(
@@ -100,18 +100,43 @@ class BusinessClientResolver:
         )
         return client, True
 
-    async def _ensure_project(self, client):
+    async def _ensure_project(self, client, *, user_input: str = ""):
         client_id = getattr(client, "id", None)
         if client_id is None:
             return None, False
-        existing = await self._projects.list_by_client(client_id, limit=1)
-        if existing:
+        project_name = _project_name_for_task(getattr(client, "name", "Клиент"), user_input)
+        existing = await self._projects.list_by_client(client_id, limit=20)
+        for project in existing:
+            if (getattr(project, "name", "") or "").strip().casefold() == project_name.casefold():
+                return getattr(project, "id", None), False
+        if existing and not _task_suggests_specific_project(user_input):
             return getattr(existing[0], "id", None), False
         project = await self._projects.create(
             ProjectCreate(
                 client_id=client_id,
-                name=f"{getattr(client, 'name', 'Клиент')} {DEFAULT_PROJECT_SUFFIX}",
-                description="Проект по умолчанию для задач из диалога",
+                name=project_name,
+                description="Проект из диалога / задачи",
             )
         )
         return getattr(project, "id", None), True
+
+
+def _task_suggests_specific_project(user_input: str) -> bool:
+    lowered = (user_input or "").lower()
+    return any(
+        token in lowered
+        for token in ("кп", "коммерческ", "презентац", "стратег", "отчет", "отчёт", "бриф")
+    )
+
+
+def _project_name_for_task(client_name: str, user_input: str) -> str:
+    lowered = (user_input or "").lower()
+    if any(x in lowered for x in ("кп", "коммерческ", "proposal")):
+        return f"{client_name} — КП"
+    if any(x in lowered for x in ("презентац", "pptx")):
+        return f"{client_name} — презентация"
+    if any(x in lowered for x in ("стратег",)):
+        return f"{client_name} — стратегия"
+    if any(x in lowered for x in ("отчет", "отчёт", "report")):
+        return f"{client_name} — отчёт"
+    return f"{client_name} {DEFAULT_PROJECT_SUFFIX}"

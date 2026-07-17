@@ -15,24 +15,33 @@ class ClientRepository(ABC):
         ...
 
     async def find_by_name(self, name: str) -> Client | None:
-        """Case-insensitive lookup of a BUSINESS client by exact name.
-
-        Default implementation scans ``list_all`` and filters out transport
-        (Telegram) identities. Concrete repositories may override with an
-        efficient query. Returns ``None`` for blank names or no match.
-        """
+        """Case-insensitive exact match, then fuzzy similar business client."""
         from app.clients.classification import is_business_client
+        from difflib import SequenceMatcher
 
         target = (name or "").strip().casefold()
         if not target:
             return None
         clients = await self.list_all(limit=1000)
+        exact = None
+        best: tuple[float, Client] | None = None
         for client in clients:
             if not is_business_client(client):
                 continue
-            if ((getattr(client, "name", "") or "").strip().casefold()) == target:
-                return client
-        return None
+            client_name = (getattr(client, "name", "") or "").strip()
+            folded = client_name.casefold()
+            if folded == target:
+                exact = client
+                break
+            if target in folded or folded in target:
+                score = 0.9
+            else:
+                score = SequenceMatcher(None, target, folded).ratio()
+            if score >= 0.72 and (best is None or score > best[0]):
+                best = (score, client)
+        if exact is not None:
+            return exact
+        return best[1] if best else None
 
     @abstractmethod
     async def get_or_create_with_id(

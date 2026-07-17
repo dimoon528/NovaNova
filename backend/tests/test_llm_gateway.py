@@ -3,7 +3,11 @@ from collections.abc import AsyncIterator
 import pytest
 
 from app.core.config import Settings
-from app.llm.exceptions import LLMProviderError
+from app.llm.exceptions import (
+    LLMAuthenticationError,
+    LLMInsufficientCreditsError,
+    LLMProviderError,
+)
 from app.llm.gateway import LLMGateway, create_llm_gateway
 from app.llm.interfaces.provider import LLMProvider
 from app.llm.models import EmbeddingRequest, EmbeddingResponse, LLMMessage, LLMRequest, LLMResponse, TokenUsage
@@ -139,6 +143,28 @@ async def test_gateway_fallback_chain_tries_all_models(settings: Settings) -> No
     assert provider.calls[2].model == "tertiary-model"
     assert response.metadata.get("fallback_model") == "tertiary-model"
     assert response.metadata.get("model_failed") == "fallback-model"
+
+
+@pytest.mark.asyncio
+async def test_gateway_fail_fast_on_insufficient_credits(settings: Settings) -> None:
+    provider = MockProvider(errors=[LLMInsufficientCreditsError("402")])
+    gateway = LLMGateway(provider, settings)
+
+    with pytest.raises(LLMInsufficientCreditsError):
+        await gateway.chat(LLMRequest(messages=[LLMMessage(role="user", content="Hi")]))
+
+    assert len(provider.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_gateway_fail_fast_on_auth_error(settings: Settings) -> None:
+    provider = MockProvider(errors=[LLMAuthenticationError("401")])
+    gateway = LLMGateway(provider, settings)
+
+    with pytest.raises(LLMAuthenticationError):
+        await gateway.chat(LLMRequest(messages=[LLMMessage(role="user", content="Hi")]))
+
+    assert len(provider.calls) == 1
 
 
 def test_token_counter_estimate() -> None:

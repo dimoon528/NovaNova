@@ -223,7 +223,7 @@ async def test_resolver_reuses_existing_client_and_project() -> None:
     clients = InMemoryClientRepository()
     projects = InMemoryProjectRepository()
     existing = await clients.create(ClientCreate(name="Acme", metadata={"type": "business"}))
-    existing_project = await projects.create(ProjectCreate(client_id=existing.id, name="Acme — общие задачи"))
+    existing_project = await projects.create(ProjectCreate(client_id=existing.id, name="Acme — КП"))
     gateway = FakeGateway(body='{"business_subject": "Acme", "is_agency_self": false, "confidence": 0.9}')
     resolver = BusinessClientResolver(clients, project_repository=projects, llm_gateway=gateway)
 
@@ -235,6 +235,24 @@ async def test_resolver_reuses_existing_client_and_project() -> None:
     assert resolved.project_id == existing_project.id
     assert resolved.project_created is False
     assert len(await clients.list_all()) == 1
+
+
+@pytest.mark.asyncio
+async def test_resolver_creates_task_specific_project_for_kp() -> None:
+    clients = InMemoryClientRepository()
+    projects = InMemoryProjectRepository()
+    existing = await clients.create(ClientCreate(name="Acme", metadata={"type": "business"}))
+    await projects.create(ProjectCreate(client_id=existing.id, name="Acme — общие задачи"))
+    gateway = FakeGateway(body='{"business_subject": "Acme", "is_agency_self": false, "confidence": 0.9}')
+    resolver = BusinessClientResolver(clients, project_repository=projects, llm_gateway=gateway)
+
+    resolved = await resolver.resolve("сделай КП для Acme")
+
+    assert resolved is not None
+    assert resolved.project_created is True
+    project = await projects.get_by_id(resolved.project_id)
+    assert project is not None
+    assert project.name == "Acme — КП"
 
 
 @pytest.mark.asyncio

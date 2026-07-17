@@ -61,15 +61,36 @@ async def test_quality_gate_pass_case(settings: Settings) -> None:
     gateway, _ = mock_gateway(settings, review_json(status="PASS", score=0.9))
     gate = QualityGate(ReviewerAgent(gateway))
 
-    from app.document_creation.parsers.creation_parser import parse_creation_response
-
-    document_ast, _, _, _ = parse_creation_response(creation_ast_json())
+    document_ast = {
+        "root": {
+            "node_type": "document",
+            "content": "Client Document",
+            "attributes": {},
+            "children": [
+                {
+                    "node_type": "section",
+                    "content": "Introduction",
+                    "attributes": {},
+                    "children": [
+                        {"node_type": "heading", "content": "Overview", "attributes": {}, "children": []},
+                        {
+                            "node_type": "paragraph",
+                            "content": "Мы помогаем клиенту усилить digital-канал и собрать предсказуемый поток заявок.",
+                            "attributes": {},
+                            "children": [],
+                        },
+                    ],
+                }
+            ],
+        },
+        "node_count": 4,
+    }
     result, revision = await gate.evaluate(
         {
             "user_goal": "Подготовь документ для клиента",
             "decision": {"action": "EXECUTE"},
             "understanding": {"goal": "Подготовь документ для клиента"},
-            "document_ast": document_ast.model_dump(mode="json") if document_ast else None,
+            "document_ast": document_ast,
             "render_result": {"metadata": {"format": "docx"}, "status": "COMPLETED"},
             "brand_profile": {"typography": {"body_font": "Calibri"}, "colors": {"primary": "#123456"}},
         }

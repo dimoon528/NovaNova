@@ -93,6 +93,7 @@ class RevisionSkill(BaseSkill):
             project_id=UUID(str(payload["project_id"])) if payload.get("project_id") else None,
             output_format=str(payload.get("output_format") or "docx"),
             trace_id=str(payload.get("trace_id") or "-"),
+            user_driven=bool(request.user_feedback or payload.get("user_feedback")),
         )
         memory_items = prepare_revision_memory_items(
             request,

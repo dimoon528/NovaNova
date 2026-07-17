@@ -40,6 +40,7 @@ class RevisionNode:
         execution_context = state.get("execution_context") or {}
 
         user_feedback = metadata.get("user_feedback") or existing_request.get("user_feedback")
+        user_driven = bool(user_feedback)
 
         request = build_revision_request_from_review(
             issues=existing_request.get("issues") or review_result.get("issues") or [],
@@ -51,10 +52,10 @@ class RevisionNode:
             or (state.get("render_result") or {}).get("artifact_id"),
             user_feedback=user_feedback,
             revision_count=revision_count,
-            metadata={"from_quality_gate": True},
+            metadata={"from_quality_gate": not user_driven, "user_driven": user_driven},
         )
 
-        if not can_auto_revise(revision_count):
+        if not user_driven and not can_auto_revise(revision_count):
             waiting = request.model_copy(
                 update={
                     "revision_count": revision_count,
@@ -74,6 +75,27 @@ class RevisionNode:
                 "revision_count": revision_count,
             }
             _log_node({**state, **update}, self.name, "waiting_user")
+            return update
+
+        # Attachment rewrite: do not auto-morph the document into a КП template.
+        attachment_rewrite = bool(
+            metadata.get("attachment_rewrite")
+            or execution_context.get("attachment_rewrite")
+            or (state.get("context") or {}).get("attachment_rewrite")
+        )
+        if attachment_rewrite and not user_driven:
+            update = {
+                "current_step": self.name,
+                "status": "completed",
+                "revision_request": None,
+                "revision_result": {
+                    "status": RevisionStatus.COMPLETED.value,
+                    "summary": "Автоправки пропущены: сохранена структура присланного документа",
+                    "changes_applied": [],
+                },
+                "revision_count": revision_count,
+            }
+            _log_node({**state, **update}, self.name, "skipped_attachment_rewrite")
             return update
 
         brand_profile = execution_context.get("brand_profile") or state.get("context", {}).get(
@@ -109,6 +131,7 @@ class RevisionNode:
             project_id=project_id,
             output_format=str(output_format),
             trace_id=state.get("trace_id", "-"),
+            user_driven=user_driven,
         )
 
         new_count = next_revision_count(revision_count)

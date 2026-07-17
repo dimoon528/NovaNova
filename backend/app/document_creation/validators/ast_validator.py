@@ -13,6 +13,8 @@ class ASTValidator:
         ASTNodeType.HEADING,
         ASTNodeType.PARAGRAPH,
         ASTNodeType.TABLE,
+        ASTNodeType.TABLE_ROW,
+        ASTNodeType.TABLE_CELL,
         ASTNodeType.IMAGE,
     }
 

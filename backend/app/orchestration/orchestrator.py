@@ -117,9 +117,17 @@ class Orchestrator(OrchestratorInterface):
             execution_state.progress = self._progress.calculate_progress(graph)
             self._sync_store(execution_state, graph, plan, execution, trace_id)
 
-            await asyncio.gather(
-                *[
-                    self._run_node(
+            # Document generation steps share DB/LLM clients; run sequentially to avoid
+            # lost stores when multiple deliverables are ready at once.
+            doc_caps = {"document_generation", "document_rendering", "document_creation", "document_writing"}
+            ready_caps = {
+                graph.nodes[nid].capability
+                for nid in running_ids
+                if nid in graph.nodes
+            }
+            if len(running_ids) > 1 and ready_caps & doc_caps:
+                for node_id in running_ids:
+                    await self._run_node(
                         graph=graph,
                         plan=plan,
                         node_id=node_id,
@@ -128,9 +136,21 @@ class Orchestrator(OrchestratorInterface):
                         execution_context=context,
                         trace_id=trace_id,
                     )
-                    for node_id in running_ids
-                ]
-            )
+            else:
+                await asyncio.gather(
+                    *[
+                        self._run_node(
+                            graph=graph,
+                            plan=plan,
+                            node_id=node_id,
+                            registry=registry,
+                            execution=execution,
+                            execution_context=context,
+                            trace_id=trace_id,
+                        )
+                        for node_id in running_ids
+                    ]
+                )
 
             execution_state = self._state_manager.refresh(execution_state, graph)
             execution_state.progress = self._progress.calculate_progress(graph)
@@ -219,6 +239,10 @@ class Orchestrator(OrchestratorInterface):
         for attempt in range(1, MAX_STEP_RETRIES + 1):
             try:
                 result = await self._execute_step(step, registry, execution_context, trace_id, plan)
+                if isinstance(result, dict) and result.get("status") == "failed":
+                    raise TaskExecutorError(
+                        str(result.get("message") or f"Skill failed for {step.capability}")
+                    )
                 step.status = StepStatus.COMPLETED
                 step.result = result
                 node.retry_count = attempt
@@ -273,7 +297,56 @@ class Orchestrator(OrchestratorInterface):
         }
         payload = self._merge_attachment_fields(execution_context, payload)
         payload = self._enrich_payload_from_plan(step, plan, payload)
+        payload = self._apply_step_parameters(step, payload)
+        payload = self._ensure_store_flags(step, payload)
         return await skill.execute(payload)
+
+    def _ensure_store_flags(self, step: PlanStep, payload: dict[str, Any]) -> dict[str, Any]:
+        meta = payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {}
+        if not payload.get("client_id"):
+            payload["client_id"] = (
+                payload.get("business_client_id")
+                or meta.get("client_id")
+                or meta.get("business_client_id")
+            )
+        if not payload.get("project_id"):
+            payload["project_id"] = meta.get("project_id")
+        if step.capability in {"document_generation", "document_rendering", "presentation_design"}:
+            if payload.get("client_id") and payload.get("project_id"):
+                payload["store_artifact"] = True
+        return payload
+
+    def _apply_step_parameters(self, step: PlanStep, payload: dict[str, Any]) -> dict[str, Any]:
+        params = step.parameters or {}
+        if not params:
+            return payload
+
+        kind = params.get("deliverable_kind")
+        if kind:
+            payload["deliverable_kind"] = kind
+            ctx = dict(payload.get("context") or {})
+            ctx["deliverable_kind"] = kind
+            # Isolate this step from sibling document ASTs.
+            ctx.pop("document_ast", None)
+            payload["context"] = ctx
+            payload.pop("document_ast", None)
+
+        if params.get("user_goal"):
+            payload["goal"] = params["user_goal"]
+            payload["user_goal"] = params["user_goal"]
+
+        title = params.get("document_title")
+        if title:
+            meta = dict(payload.get("metadata") or {})
+            meta["document_title"] = title
+            payload["metadata"] = meta
+            payload["document_title"] = title
+            payload["name"] = params.get("name") or f"{title}.docx"
+            ctx = dict(payload.get("context") or {})
+            ctx["document_title"] = title
+            payload["context"] = ctx
+
+        return payload
 
     def _merge_attachment_fields(
         self,
@@ -285,9 +358,15 @@ class Orchestrator(OrchestratorInterface):
             "file_bytes",
             "filename",
             "brand_profile",
+            "source_brand_profile",
             "artifact_id",
             "client_id",
             "project_id",
+            "attached_documents",
+            "attached_images",
+            "attached_transcripts",
+            "deliverable_kind",
+            "attachment_rewrite",
         )
         sources = (
             execution_context,
@@ -323,14 +402,24 @@ class Orchestrator(OrchestratorInterface):
             "strategy_result",
             "presentation_plan",
             "render_result",
+            "content_write_result",
             "file_bytes",
             "filename",
             "artifact_id",
             "source_artifact_id",
+            "attached_documents",
+            "attached_images",
+            "attached_transcripts",
+            "deliverable_kind",
+            "source_sections",
+            "source_document_title",
+            "attachment_rewrite",
             "knowledge_result",
             "client_intelligence_result",
             "analytics_result",
             "learning_rules",
+            "exemplars",
+            "exemplar_context",
         )
 
         for dep_id in step.dependencies:
@@ -345,7 +434,7 @@ class Orchestrator(OrchestratorInterface):
                 payload["document_representation"] = result["representation"]
 
         if payload.get("client_id") and payload.get("project_id"):
-            if step.capability == "document_rendering":
+            if step.capability in {"document_rendering", "document_generation"}:
                 payload["store_artifact"] = True
             if step.capability == "presentation_design" and not payload.get("output_format"):
                 payload["output_format"] = "pptx"

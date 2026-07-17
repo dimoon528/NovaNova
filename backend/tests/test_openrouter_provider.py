@@ -3,7 +3,7 @@ import httpx
 import respx
 
 from app.core.config import Settings
-from app.llm.exceptions import LLMAuthenticationError, LLMProviderError
+from app.llm.exceptions import LLMAuthenticationError, LLMInsufficientCreditsError, LLMProviderError
 from app.llm.models import LLMMessage, LLMRequest
 from app.llm.providers.openrouter import OpenRouterProvider
 
@@ -52,4 +52,16 @@ async def test_openrouter_provider_auth_error(settings: Settings) -> None:
 
     provider = OpenRouterProvider(settings)
     with pytest.raises(LLMAuthenticationError):
+        await provider.chat(LLMRequest(messages=[LLMMessage(role="user", content="Hello")]))
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_openrouter_provider_insufficient_credits(settings: Settings) -> None:
+    respx.post("https://openrouter.ai/api/v1/chat/completions").mock(
+        return_value=httpx.Response(402, text="Insufficient credits")
+    )
+
+    provider = OpenRouterProvider(settings)
+    with pytest.raises(LLMInsufficientCreditsError):
         await provider.chat(LLMRequest(messages=[LLMMessage(role="user", content="Hello")]))

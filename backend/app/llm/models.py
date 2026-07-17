@@ -5,7 +5,9 @@ from pydantic import BaseModel, Field
 
 class LLMMessage(BaseModel):
     role: Literal["system", "user", "assistant"]
-    content: str
+    content: str = ""
+    # Multimodal parts (text + image_url). When set, providers send these instead of content.
+    content_parts: list[dict[str, Any]] | None = None
 
 
 class TokenUsage(BaseModel):

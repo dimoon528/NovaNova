@@ -28,6 +28,10 @@ class SQLAlchemyClientRepository(ClientRepository):
         return await self._session.get(Client, client_id)
 
     async def find_by_name(self, name: str) -> Client | None:
+        from difflib import SequenceMatcher
+
+        from app.clients.classification import is_business_client
+
         target = (name or "").strip()
         if not target:
             return None
@@ -39,7 +43,34 @@ class SQLAlchemyClientRepository(ClientRepository):
         for client in result.scalars().all():
             if is_business_client(client):
                 return client
-        return None
+
+        # Fuzzy: substring / similarity among recent business clients
+        like = f"%{target.casefold()}%"
+        fuzzy_result = await self._session.execute(
+            select(Client)
+            .where(func.lower(Client.name).like(like))
+            .order_by(Client.created_at.desc())
+            .limit(20)
+        )
+        for client in fuzzy_result.scalars().all():
+            if is_business_client(client):
+                return client
+
+        all_result = await self._session.execute(
+            select(Client).order_by(Client.created_at.desc()).limit(200)
+        )
+        best: tuple[float, Client] | None = None
+        target_cf = target.casefold()
+        for client in all_result.scalars().all():
+            if not is_business_client(client):
+                continue
+            folded = (client.name or "").strip().casefold()
+            if not folded:
+                continue
+            score = SequenceMatcher(None, target_cf, folded).ratio()
+            if score >= 0.72 and (best is None or score > best[0]):
+                best = (score, client)
+        return best[1] if best else None
 
     async def get_or_create_with_id(
         self,

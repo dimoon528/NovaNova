@@ -48,6 +48,8 @@ class PlanStep(BaseModel):
     dependencies: list[UUID] = Field(default_factory=list)
     status: StepStatus = StepStatus.PENDING
     result: dict[str, Any] | None = None
+    # Per-step overrides (e.g. deliverable_kind / document_title for multi-doc plans).
+    parameters: dict[str, Any] = Field(default_factory=dict)
 
 
 class TaskPlan(BaseModel):

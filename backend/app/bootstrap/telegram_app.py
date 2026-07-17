@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.telegram.bot import TelegramBot
 from app.adapters.telegram.factory import create_telegram_bot
+from app.adapters.telegram.redis_conversation_store import create_conversation_store
+from app.agent_runtime.checkpoint.manager import create_checkpoint_manager
 from app.agent_runtime.runtime import create_agent_runtime
 from app.agents.executive.agent import ExecutiveAgent
 from app.client_intelligence.analyzer import ClientIntelligenceAnalyzer
@@ -59,7 +61,6 @@ def build_telegram_bot(session: AsyncSession, settings: Settings | None = None) 
     knowledge_manager = KnowledgeManager(PostgresKnowledgeStore(session))
     learning_manager = LearningManager(PostgresLearningStore(session), llm_gateway=llm_gateway)
     workspace_service = WorkspaceService(WorkspaceManager(PostgresWorkspaceRepository(session)))
-    capability_registry = create_capability_registry(settings)
     intelligence_manager = ClientIntelligenceManager(
         analyzer=ClientIntelligenceAnalyzer(llm_gateway),
         builder=ClientIntelligenceBuilder(ClientIntelligenceAnalyzer(llm_gateway)),
@@ -72,10 +73,12 @@ def build_telegram_bot(session: AsyncSession, settings: Settings | None = None) 
         workspace_service=workspace_service,
     )
     research_manager = ResearchManager(llm_gateway=llm_gateway)
+    capability_registry = create_capability_registry(settings, artifact_service=artifact_service)
     context_builder = create_context_builder(
         client_repository=client_repository,
         project_repository=project_repository,
         artifact_repository=artifact_repository,
+        storage=storage,
         memory_manager=memory_manager,
         knowledge_manager=knowledge_manager,
         learning_manager=learning_manager,
@@ -84,10 +87,15 @@ def build_telegram_bot(session: AsyncSession, settings: Settings | None = None) 
         research_manager=research_manager,
     )
     runtime = create_agent_runtime(
+        checkpoint_manager=create_checkpoint_manager(
+            redis_url=settings.redis_url,
+            ttl_seconds=getattr(settings, "checkpoint_ttl_seconds", 60 * 60 * 24 * 7),
+        ),
         llm_gateway=llm_gateway,
         context_builder=context_builder,
         capability_registry=capability_registry,
         learning_manager=learning_manager,
+        artifact_service=artifact_service,
     )
     orchestrator = Orchestrator(store=get_execution_store_singleton())
     executive_agent = ExecutiveAgent(llm_gateway, capability_registry=capability_registry)
@@ -107,4 +115,8 @@ def build_telegram_bot(session: AsyncSession, settings: Settings | None = None) 
         executive_agent=executive_agent,
         capability_registry=capability_registry,
         business_client_resolver=business_client_resolver,
+        knowledge_manager=knowledge_manager,
+        memory_manager=memory_manager,
+        learning_manager=learning_manager,
+        conversation_store=create_conversation_store(redis_url=settings.redis_url),
     )

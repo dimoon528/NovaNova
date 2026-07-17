@@ -59,6 +59,11 @@ class FakeAgentRuntime:
             "result": {"message": f"Ответ на: {user_input}"},
             "decision": {"action": "respond", "response_message": f"Ответ на: {user_input}"},
             "quality_check": {"passed": True, "score": 0.9},
+            "render_result": {
+                "artifact_id": "exec-tg-1-artifact",
+                "filename": "document.docx",
+                "storage_path": "tests/document.docx",
+            },
         }
 
     async def stream(
@@ -147,7 +152,7 @@ async def test_telegram_handler(
     result = await handler.handle(request)
 
     assert result["status"] == "completed"
-    assert result["reply"].startswith("Готово") or result["reply"].startswith("Ответ на:")
+    assert "Готово" in result["reply"] or result["reply"].startswith("Ответ на:")
     assert len(runtime.calls) == 1
     assert runtime.calls[0]["user_input"] == "Подготовь КП для клиента"
     assert "workspace_id" in runtime.calls[0]["metadata"]
@@ -196,7 +201,7 @@ async def test_dispatcher_and_bot(
     bot = TelegramBot(adapter, token="test-token")
     result = await bot.process_update(SAMPLE_UPDATE)
     assert result is not None
-    assert result["reply"].startswith("Готово") or result["reply"].startswith("Ответ на:")
+    assert "Готово" in result["reply"] or result["reply"].startswith("Ответ на:")
 
     dispatcher = TelegramDispatcher(adapter.handler)
     skipped = await dispatcher.dispatch({"update_id": 2})

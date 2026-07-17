@@ -11,6 +11,7 @@ class StyleCheck:
         *,
         brand_profile: dict[str, Any] | None,
         render_result: dict[str, Any] | None,
+        require_brand_profile: bool = True,
     ) -> list[QualityIssue]:
         if render_result is None:
             return []
@@ -19,14 +20,15 @@ class StyleCheck:
         metadata = render_result.get("metadata") or {}
 
         if brand_profile is None:
-            issues.append(
-                QualityIssue(
-                    category="style",
-                    description="Brand profile was not provided for rendered output",
-                    severity=IssueSeverity.MINOR,
-                    location="brand_profile",
+            if require_brand_profile:
+                issues.append(
+                    QualityIssue(
+                        category="style",
+                        description="Brand profile was not provided for rendered output",
+                        severity=IssueSeverity.MINOR,
+                        location="brand_profile",
+                    )
                 )
-            )
             return issues
 
         typography = brand_profile.get("typography") or {}

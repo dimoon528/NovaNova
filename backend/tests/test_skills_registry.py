@@ -95,6 +95,7 @@ def test_list_available_capabilities(registry: CapabilityRegistry) -> None:
     capabilities = registry.list_available()
     names = {capability.name for capability in capabilities}
     assert "document_analysis" in names
+    assert "document_writing" in names
     assert "data_analysis" in names
     assert "file_extraction" in names
 
@@ -132,12 +133,13 @@ def test_duplicate_registration_raises(registry: CapabilityRegistry) -> None:
 
 
 @pytest.mark.asyncio
-async def test_skill_execute_is_stub(registry: CapabilityRegistry) -> None:
+async def test_document_generation_is_real_pipeline(registry: CapabilityRegistry) -> None:
     skill = registry.get_skill("document_skill")
     assert skill is not None
     result = await skill.execute({"content": "test"})
-    assert result["status"] == "not_implemented"
-    assert result["skill"] == "document_skill"
+    # No goal → creation fails honestly (not BaseSkill stub)
+    assert result["status"] == "failed"
+    assert result.get("pipeline_step") == "document_creation" or "goal" in str(result.get("message", "")).lower()
 
 
 def test_skill_resolver_node(registry: CapabilityRegistry) -> None:

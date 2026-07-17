@@ -91,6 +91,14 @@ class KnowledgeMigrationService:
             )
             if brand_profile is not None:
                 brand_profiles.append(brand_profile.model_dump(mode="json"))
+                if persist:
+                    from app.agency_archive.brand import persist_brand_profile
+
+                    await persist_brand_profile(
+                        knowledge_manager=self._manager,
+                        profile=brand_profile,
+                        client_id=client_id,
+                    )
 
             items = await self._extractor.extract(
                 representation=representation,
@@ -105,6 +113,27 @@ class KnowledgeMigrationService:
 
             if persist and items:
                 await self._manager.add_many(items)
+
+            if persist and document_ast is not None:
+                from app.agency_archive.ingest import AgencyArchiveIngestor
+
+                archive = AgencyArchiveIngestor(self._manager)
+                title = str(artifact.get("name") or artifact.get("filename") or "Archive document")
+                ast_payload = (
+                    document_ast.model_dump(mode="json")
+                    if hasattr(document_ast, "model_dump")
+                    else document_ast
+                )
+                text_excerpt = _representation_text(representation)
+                await archive.ingest_document(
+                    client_id=client_id,
+                    title=title,
+                    document_ast=ast_payload if isinstance(ast_payload, dict) else None,
+                    text=text_excerpt or None,
+                    brand_profile=None,  # already persisted above
+                    source_artifact_id=artifact_id,
+                    agency_wide=True,
+                )
 
             extracted.extend(items)
             processed.append(artifact_id)
@@ -177,3 +206,15 @@ def _parse_uuid(value: object | None) -> UUID | None:
         return UUID(str(value))
     except ValueError:
         return None
+
+
+def _representation_text(representation: DocumentRepresentation) -> str:
+    parts: list[str] = []
+    extracted = representation.extracted_content or {}
+    if extracted.get("text"):
+        parts.append(str(extracted["text"]))
+    for element in representation.elements or []:
+        content = getattr(element, "content", None)
+        if content:
+            parts.append(str(content))
+    return "\n".join(parts)[:8000]

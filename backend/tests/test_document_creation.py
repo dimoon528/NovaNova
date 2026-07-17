@@ -41,6 +41,37 @@ def test_parse_missing_information_response() -> None:
     assert "нет стоимости" in missing
 
 
+def test_parse_soft_missing_with_ast_still_usable() -> None:
+    import json
+
+    payload = json.loads(creation_ast_json())
+    payload["status"] = "incomplete"
+    payload["missing_information"] = ["информация о целевой аудитории и конкурентах в Instagram"]
+    document_ast, missing, metadata, document_type = parse_creation_response(
+        json.dumps(payload, ensure_ascii=False)
+    )
+    assert document_ast is not None
+    assert document_type == "docx"
+    assert missing == []
+    assert any("аудитор" in str(a).lower() or "конкурент" in str(a).lower() for a in metadata.get("assumptions", []))
+
+
+@pytest.mark.asyncio
+async def test_soft_incomplete_without_ast_is_retried(settings: Settings) -> None:
+    soft = creation_ast_json(
+        status="incomplete",
+        missing_information=["информация о целевой аудитории и конкурентах в Instagram"],
+    )
+    ready = creation_ast_json(title="КП салона")
+    gateway, _ = mock_gateway(settings, soft, ready)
+    creator = DocumentCreator(DocumentASTGenerator(gateway))
+    result = await creator.create(
+        DocumentCreationRequest(user_goal="Сделай КП для салона красоты Instagram бюджет 150к"),
+    )
+    assert result.document_ast is not None
+    assert result.missing_information == []
+
+
 def test_ast_validator(settings: Settings) -> None:
     document_ast, _, _, _ = parse_creation_response(creation_ast_json())
     assert document_ast is not None

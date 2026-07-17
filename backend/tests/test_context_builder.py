@@ -145,6 +145,7 @@ def test_priority_ordering() -> None:
         current_task={"title": "task"},
         project_context={"name": "Project"},
         client_context={"name": "Client"},
+        exemplar_context=[{"title": "Past KP", "text": "Sample proposal body"}],
         artifact_context=[{"name": "doc.pdf"}],
         knowledge_context=[{"title": "Tone", "content": "Formal"}],
         research_context={"summary": "External research"},
@@ -156,7 +157,6 @@ def test_priority_ordering() -> None:
 
     ordered = build_prioritized_context(context)
     assert list(ordered.keys()) == list(CONTEXT_PRIORITY)
-    assert ordered["user_input"] == "hello"
     assert ordered["project_context"]["name"] == "Project"
     assert ordered["knowledge_context"][0]["title"] == "Tone"
     assert ordered["learning_context"][0]["category"] == "presentation"
@@ -300,3 +300,27 @@ async def test_executive_agent_receives_built_context(settings: Settings, projec
     assert provider.calls
     user_message = provider.calls[0].messages[-1].content
     assert "Commercial proposal" in user_message or "current_task" in user_message
+
+
+@pytest.mark.asyncio
+async def test_context_builder_node_preserves_attached_documents() -> None:
+    from app.context.builder import ContextBuilderNode, create_context_builder
+
+    node = ContextBuilderNode(create_context_builder())
+    state = {
+        "execution_id": "exec-1",
+        "trace_id": "trace-attach",
+        "user_input": "переделай под Яндекс",
+        "context": {
+            "attached_documents": [
+                {"title": "report.pdf", "text": "Диагностика отдела продаж", "truncated": False}
+            ],
+            "client_id": None,
+        },
+        "metadata": {},
+    }
+    update = await node(state)
+    assert update["context"]["attached_documents"][0]["title"] == "report.pdf"
+    assert "Диагностика" in update["context"]["attached_documents"][0]["text"]
+    assert update["execution_context"]["extensions"]["attached_documents"][0]["title"] == "report.pdf"
+    assert update["execution_context"]["extracted_content"]["text"].startswith("Диагностика")

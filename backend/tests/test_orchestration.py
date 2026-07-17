@@ -34,7 +34,19 @@ def settings() -> Settings:
 
 @pytest.fixture
 def sample_plan() -> TaskPlan:
-    return parse_task_plan(plan_json(goal="Исследование рынка"))
+    return parse_task_plan(
+        plan_json(
+            goal="Исследование рынка",
+            steps=[
+                {"description": "Исследование рынка", "capability": "data_analysis", "dependencies": []},
+                {
+                    "description": "Стратегия",
+                    "capability": "content_analysis",
+                    "dependencies": [0],
+                },
+            ],
+        )
+    )
 
 
 @pytest.fixture
@@ -43,11 +55,11 @@ def parallel_plan() -> TaskPlan:
         goal="Parallel test",
         summary="Independent steps",
         steps=[
-            PlanStep(description="Исследование рынка", capability="document_analysis"),
-            PlanStep(description="Стратегия", capability="document_generation"),
+            PlanStep(description="Исследование рынка", capability="data_analysis"),
+            PlanStep(description="Стратегия", capability="content_analysis"),
             PlanStep(
                 description="Презентация",
-                capability="document_generation",
+                capability="content_analysis",
                 dependencies=[],
             ),
         ],
@@ -99,9 +111,9 @@ def test_dependency_resolver_ready_and_waiting(sample_plan: TaskPlan) -> None:
     resolver = DependencyResolver()
     ready, waiting = resolver.resolve(graph)
     assert len(ready) == 1
-    assert ready[0].capability == "document_analysis"
+    assert ready[0].capability == "data_analysis"
     assert len(waiting) == 1
-    assert waiting[0].capability == "document_generation"
+    assert waiting[0].capability == "content_analysis"
 
 
 def test_scheduler_tracks_statuses(sample_plan: TaskPlan) -> None:
@@ -137,7 +149,8 @@ def test_telegram_progress_message(sample_plan: TaskPlan) -> None:
     assert message.lines[0].status_label == "выполнено"
     assert message.lines[1].status_icon == "⏳"
     text = tracker.format_telegram_text(message)
-    assert "Исследование" in text or "Analyze" in text
+    assert "Разбираю данные" in text or "Исследование" in text
+    assert "Разбираю материалы" in text or "Стратегия" in text or "Готовлю" in text
 
 
 def test_state_manager_tracks_nodes(sample_plan: TaskPlan) -> None:
@@ -314,10 +327,20 @@ async def test_langgraph_orchestration_integration(settings: Settings) -> None:
             goal="Подготовить КП",
             summary="Коммерческое предложение",
             action="EXECUTE",
-            required_capabilities=["document_generation", "document_analysis"],
+            required_capabilities=["data_analysis", "content_analysis"],
             next_action="execute",
         ),
-        plan_json(goal="Подготовить КП для клиента"),
+        plan_json(
+            goal="Подготовить КП для клиента",
+            steps=[
+                {"description": "Analyze data", "capability": "data_analysis", "dependencies": []},
+                {
+                    "description": "Analyze content",
+                    "capability": "content_analysis",
+                    "dependencies": [0],
+                },
+            ],
+        ),
         review_json(summary="Plan execution meets the goal"),
     )
     runtime = AgentRuntime(

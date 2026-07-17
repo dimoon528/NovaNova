@@ -109,41 +109,68 @@ class CapabilityRegistry:
         ]
 
 
-def create_capability_registry(settings: Settings | None = None) -> CapabilityRegistry:
+def create_capability_registry(
+    settings: Settings | None = None,
+    *,
+    artifact_service: "ArtifactService | None" = None,
+    llm_gateway: "LLMGateway | None" = None,
+) -> CapabilityRegistry:
+    from app.document_renderer.renderer import DocumentRendererService, RenderArtifactService
+    from app.llm.gateway import create_llm_gateway
+    from app.revision.agent import RevisionAgent
+    from app.revision.manager import RevisionManager
+    from app.services.artifact_service import ArtifactService
     from app.skills.builtin.analysis_skill import AnalysisSkill
+    from app.skills.builtin.analytics_skill import AnalyticsSkill
     from app.skills.builtin.brand_style_analysis_skill import BrandStyleAnalysisSkill
+    from app.skills.builtin.client_intelligence_skill import ClientIntelligenceSkill
     from app.skills.builtin.document_analysis_skill import DocumentAnalysisSkill
     from app.skills.builtin.document_creation_skill import DocumentCreationSkill
     from app.skills.builtin.document_render_skill import DocumentRenderSkill
-    from app.skills.builtin.quality_review_skill import QualityReviewSkill
-    from app.skills.builtin.revision_skill import RevisionSkill
-    from app.skills.builtin.knowledge_migration_skill import KnowledgeMigrationSkill
-    from app.skills.builtin.presentation_design_skill import PresentationDesignSkill
-    from app.skills.builtin.strategy_skill import StrategySkill
-    from app.skills.builtin.client_intelligence_skill import ClientIntelligenceSkill
-    from app.skills.builtin.analytics_skill import AnalyticsSkill
-    from app.skills.builtin.research_skill import ResearchSkill
     from app.skills.builtin.document_skill import DocumentSkill
     from app.skills.builtin.file_skill import FileSkill
+    from app.skills.builtin.knowledge_migration_skill import KnowledgeMigrationSkill
+    from app.skills.builtin.presentation_design_skill import PresentationDesignSkill
+    from app.skills.builtin.quality_review_skill import QualityReviewSkill
+    from app.skills.builtin.research_skill import ResearchSkill
+    from app.skills.builtin.revision_skill import RevisionSkill
+    from app.skills.builtin.strategy_skill import StrategySkill
 
     settings = settings or get_settings()
     registry = CapabilityRegistry(settings)
 
-    if settings.skills_enabled:
-        registry.register(DocumentAnalysisSkill())
-        registry.register(BrandStyleAnalysisSkill())
-        registry.register(DocumentCreationSkill())
-        registry.register(PresentationDesignSkill())
-        registry.register(StrategySkill())
-        registry.register(ClientIntelligenceSkill())
-        registry.register(AnalyticsSkill())
-        registry.register(ResearchSkill())
-        registry.register(DocumentRenderSkill())
-        registry.register(QualityReviewSkill())
-        registry.register(RevisionSkill())
-        registry.register(KnowledgeMigrationSkill())
-        registry.register(DocumentSkill())
-        registry.register(AnalysisSkill())
-        registry.register(FileSkill())
+    if not settings.skills_enabled:
+        return registry
+
+    gateway = llm_gateway or create_llm_gateway(settings)
+    render_artifact_service = (
+        RenderArtifactService(DocumentRendererService(), artifact_service=artifact_service)
+        if artifact_service is not None
+        else None
+    )
+    revision_manager = RevisionManager(
+        RevisionAgent(gateway),
+        artifact_service=artifact_service,
+        render_artifact_service=render_artifact_service,
+    )
+
+    registry.register(DocumentAnalysisSkill())
+    registry.register(BrandStyleAnalysisSkill())
+    registry.register(DocumentCreationSkill())
+    from app.skills.builtin.content_writer_skill import ContentWriterSkill
+
+    registry.register(ContentWriterSkill())
+    registry.register(PresentationDesignSkill())
+    registry.register(StrategySkill())
+    registry.register(ClientIntelligenceSkill())
+    registry.register(AnalyticsSkill())
+    registry.register(ResearchSkill())
+    registry.register(DocumentRenderSkill(artifact_service=render_artifact_service))
+    registry.register(QualityReviewSkill())
+    registry.register(RevisionSkill(manager=revision_manager))
+    registry.register(KnowledgeMigrationSkill())
+    registry.register(DocumentSkill())
+    registry.register(AnalysisSkill())
+    registry.register(FileSkill())
 
     return registry

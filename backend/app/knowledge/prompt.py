@@ -31,10 +31,12 @@ def build_knowledge_extraction_message(
     brand_profile: dict | None,
     context: dict,
 ) -> str:
+    from app.llm.context_sanitize import sanitize_context_for_llm
+
     return (
         f"Document representation: {representation}\n"
         f"Document AST: {document_ast}\n"
         f"Brand profile: {brand_profile or {}}\n"
-        f"Execution context: {context}\n"
+        f"Execution context: {sanitize_context_for_llm(context)}\n"
         "Extract reusable knowledge items."
     )

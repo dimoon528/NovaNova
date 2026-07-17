@@ -66,8 +66,33 @@ def test_docx_style_extraction(brand_extractor: BrandStyleExtractor, pipeline: D
 
     assert profile.metadata["source_format"] == "docx"
     assert "paragraph_count" in raw or profile.document_rules.get("paragraph_count", 0) >= 0
-    assert profile.layout_rules.get("footer") is True
+    assert "has_footer" in raw
+    assert profile.layout_rules.get("footer") is False
 
+
+def test_resolve_prefers_source_brand_on_rewrite() -> None:
+    from app.brand_style.resolve import resolve_brand_profile
+
+    profile = resolve_brand_profile(
+        payload={"attachment_rewrite": True},
+        context={
+            "source_brand_profile": {
+                "name": "From attachment",
+                "typography": {"body_font": "Georgia"},
+                "colors": {"primary": "#112233"},
+            },
+            "extensions": {
+                "agency_brand_profile": {
+                    "name": "Agency",
+                    "typography": {"body_font": "Arial"},
+                    "colors": {"primary": "#000000"},
+                }
+            },
+        },
+    )
+    assert profile is not None
+    assert profile.typography["body_font"] == "Georgia"
+    assert profile.colors["primary"] == "#112233"
 
 def test_pptx_style_extraction(brand_extractor: BrandStyleExtractor, pipeline: DocumentPipeline, tmp_pptx: Path) -> None:
     artifact_id = uuid4()

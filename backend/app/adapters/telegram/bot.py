@@ -13,6 +13,7 @@ from app.adapters.telegram.session import TelegramSessionManager
 from app.agent_runtime.runtime import AgentRuntime
 from app.agents.executive.agent import ExecutiveAgent
 from app.clients.resolver import BusinessClientResolver
+from app.knowledge.manager import KnowledgeManager
 from app.orchestration.orchestrator import Orchestrator
 from app.quality.gate import QualityGate
 from app.quality.nodes.quality_gate_node import QualityGateNode
@@ -44,6 +45,10 @@ class TelegramAdapter(TelegramAdapterInterface):
         capability_registry: CapabilityRegistry | None = None,
         executive_agent: ExecutiveAgent | None = None,
         business_client_resolver: BusinessClientResolver | None = None,
+        knowledge_manager: KnowledgeManager | None = None,
+        memory_manager=None,
+        learning_manager=None,
+        media_ingestor=None,
     ) -> None:
         self.enabled = enabled
         self._mapper = mapper or TelegramMapper()
@@ -58,6 +63,10 @@ class TelegramAdapter(TelegramAdapterInterface):
             capability_registry=capability_registry,
             executive_agent=executive_agent,
             business_client_resolver=business_client_resolver,
+            knowledge_manager=knowledge_manager,
+            memory_manager=memory_manager,
+            learning_manager=learning_manager,
+            media_ingestor=media_ingestor,
         )
         self._handler = TelegramMessageHandler(
             runtime=runtime,
@@ -70,6 +79,7 @@ class TelegramAdapter(TelegramAdapterInterface):
             self._handler,
             mapper=self._mapper,
             product_flow=self._product_flow,
+            sender=sender,
         )
 
     @property
@@ -101,8 +111,15 @@ class TelegramAdapter(TelegramAdapterInterface):
         capability_registry: CapabilityRegistry | None,
         executive_agent: ExecutiveAgent | None = None,
         business_client_resolver: BusinessClientResolver | None = None,
+        knowledge_manager: KnowledgeManager | None = None,
+        memory_manager=None,
+        learning_manager=None,
+        media_ingestor=None,
     ) -> TelegramProductFlow:
-        continuation = self._build_continuation(capability_registry)
+        continuation = self._build_continuation(
+            capability_registry,
+            artifact_service=artifact_service,
+        )
         return TelegramProductFlow(
             runtime=runtime,
             session_manager=session_manager,
@@ -115,22 +132,32 @@ class TelegramAdapter(TelegramAdapterInterface):
             orchestrator=orchestrator,
             executive_agent=executive_agent,
             business_client_resolver=business_client_resolver,
+            knowledge_manager=knowledge_manager,
+            memory_manager=memory_manager,
+            learning_manager=learning_manager,
+            media_ingestor=media_ingestor,
         )
 
     @staticmethod
     def _build_continuation(
         capability_registry: CapabilityRegistry | None = None,
+        *,
+        artifact_service: ArtifactService | None = None,
     ) -> TelegramGraphContinuation | None:
         try:
             from app.llm.gateway import create_llm_gateway
 
             llm_gateway = create_llm_gateway()
-            revision_node = RevisionNode(RevisionManager(RevisionAgent(llm_gateway)))
+            manager = RevisionManager(
+                RevisionAgent(llm_gateway),
+                artifact_service=artifact_service,
+            )
+            revision_node = RevisionNode(manager)
             quality_gate_node = QualityGateNode(QualityGate(ReviewerAgent(llm_gateway)))
             return TelegramGraphContinuation(
                 revision_node=revision_node,
                 quality_gate_node=quality_gate_node,
-                revision_manager=RevisionManager(RevisionAgent(llm_gateway)),
+                revision_manager=manager,
                 capability_registry=capability_registry,
             )
         except Exception:

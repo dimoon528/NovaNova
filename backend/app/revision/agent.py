@@ -5,6 +5,7 @@ from app.agents.parsers.response_parser import ResponseParseError
 from app.llm.gateway import LLMGateway
 from app.llm.models import LLMMessage
 from app.revision.interfaces.revision import RevisionInterface
+from app.revision.language_check import ast_has_substantial_latin, is_language_revision_feedback
 from app.revision.models import RevisionRequest, RevisionResult, RevisionStatus
 from app.revision.parsers.revision_parser import parse_revision_response
 from app.revision.prompt import REVISION_SYSTEM_PROMPT, build_revision_user_message
@@ -65,6 +66,23 @@ class RevisionAgent(RevisionInterface):
                         "revision_count": request.revision_count,
                     },
                 )
+                if (
+                    is_language_revision_feedback(request.user_feedback)
+                    and result.document_ast
+                    and ast_has_substantial_latin(result.document_ast)
+                    and attempt < self._max_retries
+                ):
+                    messages.append(
+                        LLMMessage(
+                            role="user",
+                            content=(
+                                "English text is still present. Return the FULL updated AST with "
+                                "100% Russian in all headings and paragraphs. Do not add brand profile "
+                                "or new sections."
+                            ),
+                        )
+                    )
+                    continue
                 logger.info(
                     "revision planned | trace_id=%s changes=%d attempt=%d",
                     trace_id,

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.deps import get_observability_manager
+from app.observability.compounding import get_compounding_observer
 from app.observability.manager import ObservabilityManager
 from app.observability.models import ExecutionTrace, MetricsSnapshot
 
@@ -31,3 +32,18 @@ async def get_metrics(
     manager: ObservabilityManager = Depends(get_observability_manager),
 ) -> MetricsSnapshot:
     return manager.get_metrics()
+
+
+@router.get("/compounding")
+async def get_compounding_report(
+    document_type: str | None = Query(default=None),
+    niche: str | None = Query(default=None),
+) -> dict:
+    observer = get_compounding_observer()
+    summary = observer.summary()
+    average = observer.average_rounds(document_type=document_type, niche=niche)
+    return {
+        **summary,
+        "filtered_average": average,
+        "filters": {"document_type": document_type, "niche": niche},
+    }

@@ -11,7 +11,11 @@ from app.quality.models import IssueSeverity, QualityIssue, ReviewStatus
 from app.revision.agent import RevisionAgent
 from app.revision.manager import RevisionManager
 from app.revision.models import RevisionRequest, RevisionStatus
-from app.revision.parsers.feedback_parser import build_revision_request_from_review, parse_user_feedback
+from app.revision.parsers.feedback_parser import (
+    build_revision_request_from_review,
+    classify_revision_intent,
+    parse_user_feedback,
+)
 from app.revision.policies.revision_policy import MAX_AUTOMATIC_REVISIONS, can_auto_revise, should_wait_for_user
 from app.schemas.artifact import ArtifactUploadRequest
 from app.skills.builtin.revision_skill import RevisionSkill
@@ -48,6 +52,14 @@ def test_revision_policy_max_limit() -> None:
     assert can_auto_revise(0) is True
     assert can_auto_revise(1) is False
     assert should_wait_for_user(1) is True
+    from app.revision.policies.revision_policy import can_user_revise
+
+    assert can_user_revise(1) is True
+
+
+def test_language_feedback_intent() -> None:
+    intent = classify_revision_intent("не используй английский язык")
+    assert "language" in intent.categories
 
 
 def test_feedback_parsing() -> None:
@@ -56,6 +68,24 @@ def test_feedback_parsing() -> None:
 
     detailed = parse_user_feedback("Добавь больше деталей")
     assert any("detail" in item.lower() or "детал" in item.lower() for item in detailed)
+
+
+def test_user_revision_request_ignores_stale_quality_issues() -> None:
+    from app.adapters.telegram.continuation import TelegramGraphContinuation
+
+    cont = TelegramGraphContinuation(revision_manager=object())
+    state = {
+        "revision_count": 1,
+        "render_result": {"artifact_id": str(uuid4())},
+        "revision_request": {
+            "issues": [{"category": "style", "description": "Add brand profile", "severity": "minor"}],
+            "suggested_changes": ["Add brand profile"],
+        },
+    }
+    req = cont._build_user_revision_request(state, "в документе должен быть только русский язык")
+    assert req.user_feedback == "в документе должен быть только русский язык"
+    assert req.issues == []
+    assert "language" in (req.metadata or {}).get("revision_intents", [])
 
 
 def test_build_revision_request_merges_feedback() -> None:

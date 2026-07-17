@@ -22,6 +22,12 @@ services:
       QDRANT_URL: http://qdrant:6333
       MINIO_ENDPOINT: minio:9000
       MINIO_SECURE: "false"
+      VISION_ENABLED: ${VISION_ENABLED:-true}
+      VISION_MODEL: ${VISION_MODEL:-openai/gpt-4o-mini}
+      TRANSCRIPTION_ENABLED: ${TRANSCRIPTION_ENABLED:-true}
+      TRANSCRIPTION_BASE_URL: ${TRANSCRIPTION_BASE_URL:-http://whisper:8000/v1}
+      TRANSCRIPTION_API_KEY: ${TRANSCRIPTION_API_KEY:-local}
+      TRANSCRIPTION_MODEL: ${TRANSCRIPTION_MODEL:-Systran/faster-whisper-small}
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:
@@ -33,6 +39,8 @@ services:
         condition: service_started
       minio:
         condition: service_healthy
+      whisper:
+        condition: service_started
     networks:
       - ai-employee-prod
     healthcheck:
@@ -108,6 +116,24 @@ services:
       retries: 10
       start_period: 20s
 
+  whisper:
+    image: fedirz/faster-whisper-server:latest-cpu
+    container_name: ai-employee-whisper-prod
+    restart: always
+    environment:
+      WHISPER__MODEL: ${TRANSCRIPTION_MODEL:-Systran/faster-whisper-small}
+      WHISPER__INFERENCE_DEVICE: cpu
+    volumes:
+      - whisper_prod_cache:/root/.cache
+    networks:
+      - ai-employee-prod
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
 networks:
   ai-employee-prod:
     driver: bridge
@@ -119,3 +145,4 @@ volumes:
   qdrant_prod_data:
   minio_prod_data:
   backend_backups:
+  whisper_prod_cache:

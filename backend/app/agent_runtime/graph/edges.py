@@ -24,6 +24,8 @@ ROUTE_REVISE = "revise"
 ROUTE_END = "end"
 ROUTE_CHAT = "chat"
 ROUTE_TASK = "task"
+ROUTE_QUALITY = "quality"
+ROUTE_WAIT_APPROVAL = "wait_approval"
 
 
 def route_after_executive(state: AgentState) -> str:
@@ -31,6 +33,13 @@ def route_after_executive(state: AgentState) -> str:
     if is_chat_decision(action):
         return ROUTE_CHAT
     return ROUTE_TASK
+
+
+def route_after_executor(state: AgentState) -> str:
+    """Stop at approval gate; do not let quality overwrite waiting_approval."""
+    if state.get("status") == "waiting_approval":
+        return ROUTE_WAIT_APPROVAL
+    return ROUTE_QUALITY
 
 
 def route_after_quality(state: AgentState) -> str:
@@ -69,7 +78,14 @@ def wire_executive_workflow(builder: GraphBuilder) -> GraphBuilder:
     builder.add_edge(SKILL_RESOLVER_NODE, PLANNER_NODE)
     builder.add_edge(PLANNER_NODE, ORCHESTRATION_NODE)
     builder.add_edge(ORCHESTRATION_NODE, EXECUTOR_NODE)
-    builder.add_edge(EXECUTOR_NODE, QUALITY_GATE_NODE)
+    builder.add_conditional_edges(
+        EXECUTOR_NODE,
+        route_after_executor,
+        {
+            ROUTE_WAIT_APPROVAL: END,
+            ROUTE_QUALITY: QUALITY_GATE_NODE,
+        },
+    )
     builder.add_conditional_edges(
         QUALITY_GATE_NODE,
         route_after_quality,

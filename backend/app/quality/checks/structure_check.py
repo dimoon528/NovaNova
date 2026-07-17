@@ -1,6 +1,7 @@
 from typing import Any
 
 from app.document_intelligence.ast.models import ASTNodeType, DocumentAST
+from app.document_writing.placeholders import has_placeholders, list_placeholder_locations
 from app.quality.models import IssueSeverity, QualityIssue
 
 
@@ -53,6 +54,20 @@ class StructureCheck:
                     description="Document has no sections or content blocks",
                     severity=IssueSeverity.MAJOR,
                     location="document_ast.root.children",
+                )
+            )
+        if has_placeholders(ast):
+            locations = list_placeholder_locations(ast)[:5]
+            loc_hint = ", ".join(locations) if locations else "document_ast"
+            issues.append(
+                QualityIssue(
+                    category="structure",
+                    description=(
+                        "Document still contains structural placeholders; "
+                        "skeleton is not a finished deliverable"
+                    ),
+                    severity=IssueSeverity.CRITICAL,
+                    location=loc_hint,
                 )
             )
         return issues

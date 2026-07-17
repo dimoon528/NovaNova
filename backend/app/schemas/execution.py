@@ -20,3 +20,17 @@ class ExecutionRunResponse(BaseModel):
     current_step: str | None = None
     decision: dict[str, Any] | None = None
     understanding: dict[str, Any] | None = None
+    memory_persisted_count: int = 0
+
+
+class ExecutionAcceptRequest(BaseModel):
+    execution_id: str | None = None
+    state: dict[str, Any] | None = None
+    client_id: UUID | None = None
+    project_id: UUID | None = None
+
+
+class ExecutionAcceptResponse(BaseModel):
+    accepted: bool
+    knowledge_item_ids: list[str] = Field(default_factory=list)
+    memory_persisted_count: int = 0

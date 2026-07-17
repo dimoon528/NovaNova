@@ -27,11 +27,13 @@ def main() -> int:
         "DEPLOY_AGENCY_ARCHIVE_PATH",
         "/home/admin/business-assistant/user_data/clients",
     )
-    repo_dir = os.environ.get("DEPLOY_REPO_DIR", "/home/admin/ai-employee-os")
+    repo_dir = os.environ.get("DEPLOY_REPO_DIR", "/home/admin/NovaNova")
     repo_url = os.environ.get(
         "DEPLOY_REPO_URL",
         "https://github.com/pobedildo25/ai-employee-os.git",
     )
+    deploy_ref = os.environ.get("DEPLOY_GIT_REF", "main")
+    compose_file = os.environ.get("DEPLOY_COMPOSE_FILE", "docker-compose.yml")
 
     pg_pass = secrets.token_urlsafe(24)
     minio_access = secrets.token_urlsafe(16)
@@ -87,13 +89,20 @@ def main() -> int:
         f"""
         set -e
         REPO_DIR="{repo_dir}"
+        COMPOSE_FILE="{compose_file}"
+        DEPLOY_REF="{deploy_ref}"
         if [ ! -d "$REPO_DIR/.git" ]; then
           git clone "{repo_url}" "$REPO_DIR"
         fi
         cd "$REPO_DIR"
         git fetch origin
-        git checkout main
-        git pull --ff-only origin main
+        git checkout "$DEPLOY_REF"
+        git pull --ff-only origin "$DEPLOY_REF" || git reset --hard "origin/$DEPLOY_REF"
+        if [ -n "$(git status --porcelain)" ]; then
+          echo "ERROR: dirty working tree in $REPO_DIR — refuse deploy. Clean or stash first." >&2
+          git status --short >&2
+          exit 1
+        fi
         python3 - <<'PY'
         import base64, pathlib
         data = base64.b64decode("{env_b64}")
@@ -103,10 +112,10 @@ def main() -> int:
         print("wrote .env.production")
         PY
         export AGENCY_ARCHIVE_PATH="{archive_path}"
-        docker compose -f docker-compose.prod.yml --env-file .env.production build
-        docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+        docker compose -f "$COMPOSE_FILE" --env-file .env.production build
+        docker compose -f "$COMPOSE_FILE" --env-file .env.production up -d
         echo '--- compose ps ---'
-        docker compose -f docker-compose.prod.yml --env-file .env.production ps
+        docker compose -f "$COMPOSE_FILE" --env-file .env.production ps
         for i in $(seq 1 40); do
           if curl -fsS http://127.0.0.1:8000/ready >/dev/null 2>&1; then
             echo READY_OK
@@ -118,10 +127,8 @@ def main() -> int:
         echo
         curl -fsS http://127.0.0.1:8000/ready || true
         echo
-        docker compose -f docker-compose.prod.yml --env-file .env.production exec -T backend alembic current || true
-        docker compose -f docker-compose.prod.yml --env-file .env.production exec -T backend python scripts/ingest_agency_archive.py --archive-root /data/agency_archive --agency-name "NOVA Agency" --max-files 120 || true
-        docker compose -f docker-compose.prod.yml --env-file .env.production exec -T backend python scripts/backup_postgres.py --output backups/prod_smoke_backup.dump
-        docker compose -f docker-compose.prod.yml --env-file .env.production logs --tail 40 backend
+        docker compose -f "$COMPOSE_FILE" --env-file .env.production exec -T backend alembic current || true
+        docker compose -f "$COMPOSE_FILE" --env-file .env.production logs --tail 40 backend
         """
     ).strip()
 

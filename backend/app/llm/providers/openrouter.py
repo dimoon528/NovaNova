@@ -8,13 +8,28 @@ from app.core.config import Settings
 from app.llm.exceptions import (
     LLMAuthenticationError,
     LLMConfigurationError,
+    LLMInsufficientCreditsError,
     LLMProviderError,
     LLMRateLimitError,
 )
 from app.llm.interfaces.provider import LLMProvider
-from app.llm.models import EmbeddingRequest, EmbeddingResponse, LLMRequest, LLMResponse, TokenUsage
+from app.llm.models import (
+    EmbeddingRequest,
+    EmbeddingResponse,
+    LLMMessage,
+    LLMRequest,
+    LLMResponse,
+    TokenUsage,
+)
 
 logger = logging.getLogger(__name__)
+
+
+def _serialize_message(message: LLMMessage) -> dict[str, object]:
+    """Serialize for OpenRouter chat API (string content or multimodal parts)."""
+    if message.content_parts is not None:
+        return {"role": message.role, "content": message.content_parts}
+    return {"role": message.role, "content": message.content}
 
 
 class OpenRouterProvider(LLMProvider):
@@ -30,7 +45,7 @@ class OpenRouterProvider(LLMProvider):
         model = request.model or self._settings.default_llm_model
         payload: dict[str, object] = {
             "model": model,
-            "messages": [message.model_dump() for message in request.messages],
+            "messages": [_serialize_message(message) for message in request.messages],
             "temperature": request.temperature,
         }
         if request.max_tokens is not None:
@@ -54,6 +69,11 @@ class OpenRouterProvider(LLMProvider):
 
         if response.status_code == 401:
             raise LLMAuthenticationError("OpenRouter authentication failed")
+        if response.status_code == 402:
+            raise LLMInsufficientCreditsError(
+                "OpenRouter insufficient credits (402): "
+                f"{response.text[:500]}"
+            )
         if response.status_code == 429:
             raise LLMRateLimitError("OpenRouter rate limit exceeded")
         if response.status_code >= 400:

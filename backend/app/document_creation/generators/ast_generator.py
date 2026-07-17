@@ -2,7 +2,10 @@ import logging
 
 from app.agents.parsers.response_parser import ResponseParseError
 from app.document_creation.models import DocumentCreationRequest, DocumentCreationResult
-from app.document_creation.parsers.creation_parser import parse_creation_response
+from app.document_creation.parsers.creation_parser import (
+    parse_creation_response,
+    partition_missing_information,
+)
 from app.document_creation.prompt import (
     DOCUMENT_CREATION_SYSTEM_PROMPT,
     build_creation_user_message,
@@ -12,6 +15,13 @@ from app.llm.gateway import LLMGateway
 from app.llm.models import LLMMessage
 
 logger = logging.getLogger(__name__)
+
+_FORCE_READY_PROMPT = (
+    "Your previous answer blocked on soft gaps (audience/competitors/market). "
+    "That is NOT allowed. Return status=\"ready\" with a full AST now. "
+    "Put soft gaps only into metadata.assumptions. missing_information must be empty "
+    "unless the goal itself is empty (unknown product/client)."
+)
 
 
 class DocumentASTGenerator:
@@ -45,6 +55,8 @@ class DocumentASTGenerator:
                     if request.brand_profile
                     else None,
                     document_type=request.document_type,
+                    deliverable_kind=request.deliverable_kind,
+                    client_name=request.context.get("client_name"),
                     requirements=request.requirements,
                     capabilities=available_capabilities or [],
                 ),
@@ -52,6 +64,7 @@ class DocumentASTGenerator:
         ]
 
         last_error: Exception | None = None
+        last_incomplete: DocumentCreationResult | None = None
         for attempt in range(1, self._max_retries + 1):
             try:
                 response = await self._gateway.complete(messages, temperature=0.3)
@@ -77,12 +90,20 @@ class DocumentASTGenerator:
                     )
                     return result
 
+                soft, hard = partition_missing_information(missing_information)
                 logger.info(
-                    "document creation incomplete | trace_id=%s missing=%s attempt=%d",
+                    "document creation incomplete | trace_id=%s soft=%s hard=%s attempt=%d",
                     trace_id,
-                    missing_information,
+                    soft,
+                    hard,
                     attempt,
                 )
+                last_incomplete = result
+                # Soft-only incomplete without AST → force another attempt instead of aborting.
+                if not hard and attempt < self._max_retries:
+                    messages.append(LLMMessage(role="assistant", content=response.content))
+                    messages.append(LLMMessage(role="user", content=_FORCE_READY_PROMPT))
+                    continue
                 return result
             except (ResponseParseError, ASTValidationError) as exc:
                 last_error = exc
@@ -99,6 +120,8 @@ class DocumentASTGenerator:
                     )
                 )
 
+        if last_incomplete is not None:
+            return last_incomplete
         raise DocumentASTGeneratorError(
             f"Failed to generate valid document AST after {self._max_retries} attempts: {last_error}"
         )
